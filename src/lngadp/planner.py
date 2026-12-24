@@ -39,41 +39,59 @@ def _hours(case: Case) -> tuple[float, float]:
 class Program:
     """Rows shared by all plans. Columns: one per ship and allowed day, then one per day for spot business."""
 
-    def __init__(self, case: Case, spot: Extra | None = None, fixed: dict[str, int] | None = None, pad: float = 0.0):
+    def __init__(self, case: Case, spot: Extra | None = None, fixed: dict[str, int] | None = None, pad: float = 0.0,
+                 allowed: dict[str, list[int]] | None = None, base: dict[str, int] | None = None, cuts: bool = False,
+                 slack: dict[str, np.ndarray] | None = None):
         p, self.case, self.spot = case.p, case, spot
         flex, e = int(p["flex_days"]), int(p["early_late_days"])
         start, run = _hours(case)
         full = (start + run) / 24 - 1  # share of the next day gone when an unloading ends
         cols = []
         for i, s in enumerate(case.ships):
-            days = [fixed[s.id]] if fixed else range(max(0, s.requested - flex), min(DAYS - 3, s.requested + flex) + 1)
-            cols += [(i, d, abs(d - s.requested), s.volume) for d in days]
+            want = base[s.id] if base else s.requested
+            days = ([fixed[s.id]] if fixed else allowed[s.id] if allowed
+                    else range(max(0, want - flex), min(DAYS - 3, want + flex) + 1))
+            cols += [(i, d, abs(d - want), s.volume) for d in days]
         self.ship, self.day, self.move, vol = (np.array(x) for x in zip(*cols))
         self.nx, self.ny = len(cols), DAYS if spot else 0
         use, dev = case.total_sendout, p["sendout_dev"]
         before = np.concatenate([[0.0], np.cumsum(use)[:-1]])  # sent out up to the start of day t
         n = int(p["dev_days"])
-        recent = before - np.concatenate([np.zeros(n), before[:-n]]) if n else np.zeros(DAYS)
-        self.rows, self.lo, self.hi = [], [], []
-        x_in = lambda lag: vol * (self.day[None, :] <= T[:, None] - lag)
-        tops, opening = case.top(), case.opening()
+
+        def sent(part):
+            """Sent out by the given part of each day, and how much of it in the last `dev_days` days (from today on)."""
+            now = before + part * use
+            then = np.concatenate([np.zeros(n), now[:-n]]) if n else now
+            return now, now - np.maximum(then, before[case.since])
+
+        self.rows, self.lo, self.hi, self.judged = [], [], [], T >= case.since
+        past = self.day < case.since  # already in: neither early nor late
+        x_in = lambda lag: vol * (self.day[None, :] <= T[:, None] - np.where(past, 1, lag))
+        # slack: what the plan in force already misses, day by day; a change must not add to it
+        worst = lambda rule: np.maximum(slack[rule].reshape(DAYS, 24).max(axis=1) + 0.5, 0) if slack else np.zeros(DAYS)
+        opening = case.opening()
+        tops = case.top() + worst("tank top with margin")
+        floor = case.bottom() - worst("tank bottom with margin")
+        berths = case.berths() + np.floor(worst("berth with margin"))
         # highest: unloadings a day early have just ended; send-out has been low for the longest allowed run
-        high = opening - before - full * use + dev * (recent + full * use)
+        out, recent = sent(full)
+        high = opening - out + dev * recent
         # lowest: just before an unloading that is a day late; send-out has been high
-        low = opening - before - start / 24 * use - dev * (recent + start / 24 * use)
+        out, recent = sent(start / 24)
+        low = opening - out - dev * recent
         y_high, y_low = self._spot_rows(full, start / 24, e)
         self.add(x_in(1 - e), y_high, -np.inf, tops - pad - high)
-        self.add(x_in(1 + e), None, case.bottom() + pad - low, np.inf)  # nobody comes
+        self.add(x_in(1 + e), None, floor + pad - low, np.inf)  # nobody comes
         if spot:
             self.add(x_in(1 - e), None, -np.inf, tops - pad - high)
-            self.add(x_in(1 + e), y_low, case.bottom() + pad - low, np.inf)  # everybody comes
+            self.add(x_in(1 + e), y_low, floor + pad - low, np.inf)  # everybody comes
         # berths, every stay widened by the margin on both sides
         a, b = p["arrive_hour"] - 24 * e, p["arrive_hour"] + p["berth_h"] + 24 * e
         for clock in (p["arrive_hour"], (b - 1) % 24):  # stays begin at one clock time and end at another
             at = lambda d: (d * 24 + a <= T[:, None] * 24 + clock) & (T[:, None] * 24 + clock < d * 24 + b)
             d = np.arange(DAYS)[None, :]
             y = at(d) * 1.0 + (at(d + spot.stay) if spot.stay else 0) if spot else None
-            self.add(at(self.day[None, :]) * 1.0, y, -np.inf, case.berths().astype(float))
+            self.add(at(self.day[None, :]) * 1.0, y, -np.inf, berths.astype(float))
         # customer accounts, on plan
         owner = np.array([case.ships[i].customer for i in self.ship])
         for c in case.customers:
@@ -84,13 +102,16 @@ class Program:
             self.add(mine, None, -p["borrow_m3"] - c.opening + sent + start / 24 * s, np.inf)
         month = np.searchsorted(MONTH_START, self.day, side="right") - 1
         self.add(np.array([(month == m) * 1.0 for m in range(12)]), None, -np.inf, np.full(12, p["month_max"]))
-        self.add(np.array([(self.ship == i) * 1.0 for i in range(len(case.ships))]), None, 1.0, np.ones(len(case.ships)))
+        self.add(np.array([(self.ship == i) * 1.0 for i in range(len(case.ships))]), None, 0.0 if cuts else 1.0, np.ones(len(case.ships)))
         rank = {c.name: r for r, c in enumerate(sorted(case.customers, key=lambda c: (c.ships, -c.signed)))}
         self.rank = np.array([rank[o] for o in owner])  # 0 = smallest contract, moves first
 
     def add(self, x, y, lo, hi) -> None:
         m = len(x)
         y = np.zeros((m, self.ny)) if y is None else y
+        if m == DAYS:  # one row per day: history is not judged
+            x, y, m = x[self.judged], y[self.judged], int(self.judged.sum())
+            lo, hi = (v[self.judged] if np.ndim(v) else v for v in (lo, hi))
         self.rows.append(csr_matrix(np.hstack([x, y])))
         self.lo.append(np.broadcast_to(lo, (m,)).astype(float))
         self.hi.append(np.broadcast_to(hi, (m,)).astype(float))
@@ -183,6 +204,14 @@ def plan_b(case: Case, budget: int, seconds: float = 20) -> Result:
             pass  # out of time on a tie-break; the first answer stands
         return q.read(x, bound, best == bound)
     return _checked(make, case)
+
+
+def fewest_cuts(case: Case) -> tuple[int, dict[str, int]]:
+    """When no plan exists: the smallest number of ships that must be dropped, and the plan for the rest."""
+    q = Program(case, cuts=True)
+    x, _ = q.solve(q.pad_y(q.move - 1000.0))
+    r = q.read(x, None, True)
+    return len(case.ships) - len(r.plan), r.plan
 
 
 def windows(case: Case, plan: dict[str, int], spot: Extra, first_day: int = 0, most: int | None = None) -> Result:

@@ -42,6 +42,7 @@ class Case:
     sendout: dict[str, np.ndarray]  # planned send-out per customer and day
     tanks_out: tuple[tuple[int, int], ...] = ()  # (first day, last day) with one tank out of service
     jetty_out: tuple[tuple[int, int], ...] = ()
+    since: int = 0  # today: earlier days are history and are not judged, earlier ships are already in
 
     @property
     def total_sendout(self) -> np.ndarray:
