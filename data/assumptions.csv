@@ -1,0 +1,32 @@
+key,value,unit,basis,note
+tanks,4,tanks,assumption,all shared unless one is dedicated
+tank_m3,190000,m3,assumption,net volume per tank; size guided by large public terminals
+fill_max,0.985,share,assumption,highest working level
+heel,0.05,share,assumption,lowest working level; belongs to the terminal
+reserve_m3,0,m3,assumption,strategic reserve on top of the heel
+opening,0.45,share,assumption,tank level on 1 January
+jetties,2,berths,assumption,both take a standard ship
+unload_m3h,11000,m3/h,assumption,net unloading rate
+berth_h,55,hours,"Sungai Udang access arrangement (Jan 2019), cl. 8.5",allowed berth occupancy for a mid-size ship
+first_gas_h,10,hours,assumption,from berthing to start of unloading
+arrive_hour,6,hour,assumption,berthing time on the planned day
+cargo_m3,158000,m3,assumption,net volume unloaded per ship
+regas_max_m3d,49000,m3/day,assumption,highest daily send-out
+sendout_min_m3d,15000,m3/day,assumption,needed to absorb boil-off returned while ships are alongside
+season,0.10,share,assumption,seasonal swing in each customer's use
+flex_days,7,days,assumption,how far a ship may be moved from the requested day
+early_late_days,1,days,assumption,ships may come this much early or late
+sendout_dev,0.10,share,"Inkoo terminal rules v5.0, cl. 9.1.4",daily send-out may differ from plan by this much
+dev_days,14,days,assumption,longest run of such days before nominations are corrected
+borrow_m3,80000,m3,assumption,how far a customer may go below zero by borrowing
+cap_share,0.55,share,assumption,highest stock of one customer as a share of shared working volume
+month_max,8,ships,"Sabine Pass / Total agreement 2004, cl. 5.1(b)",no month clearly above one twelfth of the year: 80/12 rounded up plus one
+yearend_extra_m3,20000,m3,assumption,extra stock that spot business may leave behind at year end
+spot_lead_days,60,days,assumption,example commercial rule
+spot_per_year,6,ships,assumption,example commercial rule
+spot_regas_days,30,days,assumption,a spot cargo is sent out evenly over this time
+store_days,30,days,assumption,stay of a store-and-reload cargo
+reply_free_wd,1,working days,"Sabine Pass / Total agreement 2004, cl. 5.1(d)",reply time when the slot is free
+reply_conflict_wd,3,working days,"Sabine Pass / Total agreement 2004, cl. 5.1(d)",reply time when others are affected
+year,2027,year,assumption,fictional plan year
+seed,1,,assumption,random seed for the fictional requests
