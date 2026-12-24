@@ -1,0 +1,29 @@
+{
+ "planted": 23,
+ "noticed": 23,
+ "each": {
+  "early and late ships swapped": true,
+  "gas counted an hour late": true,
+  "last hour unloads a full hour": true,
+  "ships already in move with the margin": true,
+  "gas before the first hour is lost": true,
+  "change applied to every ship": true,
+  "a missing answer reads as yes": true,
+  "a berth is free too late": true,
+  "a third ship drawn at berth 1": true,
+  "locked months can be chosen": true,
+  "a failed download is not noticed": true,
+  "least room looks at the plan, not at the margin": true,
+  "reset cannot be undone": true,
+  "undo goes back to the start": true,
+  "right arrow goes left": true,
+  "locked ship moves by keyboard": true,
+  "nobody is told that the first ship went back": true,
+  "a no without proof looks proven": true,
+  "results of older code are used": true,
+  "days before the lock are tried": true,
+  "lines without ships a day off": true,
+  "simple method counts margins too": true,
+  "running out of time becomes a no": true
+ }
+}

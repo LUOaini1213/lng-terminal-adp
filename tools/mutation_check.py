@@ -35,7 +35,7 @@ MUTANTS = [
 
 def run(job) -> tuple[str, int]:
     folder, what, name, old, new = job
-    shutil.copytree(ROOT, folder, ignore=shutil.ignore_patterns(".venv", ".git", "__pycache__", "*.egg-info"))
+    shutil.copytree(ROOT, folder, ignore=shutil.ignore_patterns(".venv", ".git", "__pycache__", "node_modules", "dist", "build", "*.egg-info"))
     if name:
         code = (folder / name).read_text(encoding="utf-8")
         if code.count(old) != 1:

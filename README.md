@@ -7,6 +7,31 @@ The terminal, its customers and all ships are **fictional**. The rules follow th
 clause in [docs/rules.md](docs/rules.md). Large terminals run commercial systems for this work; this is a small,
 open, independent check, not a replacement.
 
+## Move a ship yourself
+
+**[Open the berth schedule](https://luoaini1213.github.io/lng-terminal-adp/)** (React and TypeScript, no sign-in). Drag one
+ship, press the arrow keys, or pick a date on a phone. The page shows the answer, the rule in the way, who else would have
+to move, and the gas in the tanks.
+
+![A ship is dragged from 29 July to 3 August; the page says that another customer has to agree](docs/board.gif)
+
+| What was worked out in advance | Number | Source |
+|---|---|---|
+| Changes tried: 67 ships, each up to ten days earlier or later | 1,318 | `results/web_board.json#answers` |
+| can be given | 597 | `results/web_board.json#by_status.free` |
+| need another customer's consent | 593 | `results/web_board.json#by_status.consent` |
+| not possible, each with its rule | 128 | `results/web_board.json#by_status.no` |
+| Yes if only the limits themselves are checked, on plan | 996 | `results/web_board.json#limits_only_method.says_yes` |
+| of these, need consent once early or late ships and off-plan send-out count | 396 | `results/web_board.json#limits_only_method.of_these_need_consent` |
+| of these, not possible | 3 | `results/web_board.json#limits_only_method.of_these_not_possible` |
+
+**Why the page and the planner agree:** the rules are not written a second time. Python works out every answer and the page
+looks it up. The page itself only adds and subtracts volumes for the tank curve. On 100 changes drawn at random, the text on
+the page and a fresh run of the planner were identical 100 times, and the curves differ by at most 0.05 m³.
+
+The board shows the plan as it stands on 1 January. The question, the pass marks and what is left out were fixed
+beforehand in [docs/design.md](docs/design.md).
+
 ## One request, answered
 
 On 16 May customer Birch asks to move ship B15 from 29 July to 3 August. The tanks hold 30,000 m³ less than planned.
@@ -18,7 +43,7 @@ On 16 May customer Birch asks to move ship B15 from 29 July to 3 August. The tan
 
 **Why 3 August needs consent:** if ships run a day early or late, three of them could want two berths on 4 August.
 It works if ship C10 moves from 5 to 6 August, so its owner has to agree. The reply is due in three working days, and
-the draft letter names no other customer. The tool also reports what was wrong *before* the request: with the lower
+the draft letter names no other customer. (On the board, seen from January, the solver names A18 instead: one day as well.) The tool also reports what was wrong *before* the request: with the lower
 stock, the safety margin at the bottom of the tanks is already missed on 12 June. That is not blamed on Birch.
 
 **The same plan as a workbook:** [results/plan.xlsx](results/plan.xlsx). Change a planned date, or enter a ship and a new day
@@ -86,10 +111,14 @@ All inputs are in [data/assumptions.csv](data/assumptions.csv), each with its so
 - Physical stock and the sum of the customer accounts agree in every hour.
 - The workbook was recalculated in WPS Spreadsheets; all 4,665 formula cells show the value the program works out.
 - 20 mistakes were planted one at a time, such as swapping early and late or ignoring a tank outage. The tests notice
-  every one.
+  every one. The same was done with 23 mistakes in the board and its data; all were noticed.
+- The board: one change of date by keyboard alone and one by touch at 375 pixels are tested in a browser. Lighthouse
+  gives 100 for accessibility and 99 for performance (phone setting, page served from the same computer).
+- The solver may run out of time on a slow computer. That is now an error; it used to be read as "not possible".
 
 ## Limits
 
+- The board changes one ship at a time and always starts from the same plan.
 - One ship size, two equal berths, no weather, no gas quality, no hourly nominations.
 - Rules marked "assumption" are mine. A real terminal's contracts would replace them.
 - Plan A moves 39 ship-days because the made-up requests clash often. Real requests may clash less.
@@ -102,6 +131,20 @@ python -m pytest -q               # tests, about 20 seconds
 python -m lngadp check            # re-check every stored plan and figure
 python -m lngadp                  # recompute everything, about 80 seconds
 python tools/mutation_check.py    # plant 20 mistakes, about 2 minutes
+
+python tools/build_web_data.py    # all answers for the board; took 74 minutes on a busy laptop, can be stopped
+cd web && npm ci && npm run dev   # the board on this computer (Node 24)
+npm test && npm run build && npm run e2e
+cd .. && python tools/check_web.py            # page against planner, 100 random changes
+python tools/mutation_check_web.py            # plant 23 mistakes in the board
 ```
 
 Code: MIT licence.
+
+## 中文摘要
+
+1. 虚构的液化天然气接收站：客户想改船期，工具回答哪天行、哪天不行、卡在哪条规则、还要谁同意。
+2. 网页船期板：拖动、按左右键或在手机上选日期，马上看到泊位、罐存和答案。
+3. 67 条船前后十天共 1,318 个答案由 Python 事先算好，网页只查表；罐存曲线在网页里做加减法。
+4. 随机抽 100 个改期，网页文字和 Python 重算结果全部一致；曲线最大相差 0.05 立方米。
+5. 码头、客户、船期和储罐全部虚构；标了 assumption 的规则是作者自己定的。
