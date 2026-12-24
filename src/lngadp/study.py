@@ -91,9 +91,13 @@ def one_variant(name: str) -> tuple[str, dict]:
     case = variants()[name]
     try:
         a = pl.plan_a(case)
+    except pl.OutOfTime:  # a slow computer must not turn into "no plan"
+        raise
     except pl.NoPlan:
         try:
             return name, {"plan": False, "ships_to_drop": pl.fewest_cuts(case)[0]}
+        except pl.OutOfTime:
+            raise
         except pl.NoPlan:  # short of gas, not of room: fewer ships cannot help
             return name, {"plan": False, "ships_to_drop": None}
     b = pl.plan_b(case, a.moved + 10, seconds=15)

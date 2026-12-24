@@ -116,7 +116,8 @@ All inputs are in [data/assumptions.csv](data/assumptions.csv), each with its so
   every one. The same was done with 25 mistakes in the board and its data; all were noticed.
 - The board: one change of date by keyboard alone and one by touch at 375 pixels are tested in a browser. Lighthouse
   gives 100 for accessibility and 99 for performance (phone setting, page served from the same computer).
-- The solver may run out of time on a slow computer. That is now an error; it used to be read as "not possible".
+- The solver may run out of time on a slow computer. That is now an error; it used to be read as
+  "not possible" or "no plan".
 
 ## Limits
 
@@ -131,9 +132,9 @@ All inputs are in [data/assumptions.csv](data/assumptions.csv), each with its so
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m pytest -q               # tests, about 20 seconds
+python -m pytest -q               # tests, about a minute
 python -m lngadp check            # re-check every stored plan and figure
-python -m lngadp                  # recompute everything, about 80 seconds
+python -m lngadp                  # recompute the study, about 80 seconds; a busy computer may stop with an error
 python tools/mutation_check.py    # plant 20 mistakes, about 2 minutes
 
 python tools/build_web_data.py    # all answers for the board; took 74 minutes on a busy laptop, can be stopped

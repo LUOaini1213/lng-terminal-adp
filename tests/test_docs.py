@@ -90,6 +90,20 @@ def test_most_refusals_are_the_customers_own_borrowing_limit():
     assert f"In {own} of the {len(no)} cases" in " ".join(README.split())
 
 
+@pytest.mark.parametrize("slow", ["plan_a", "fewest_cuts"])
+def test_a_slow_computer_does_not_turn_into_no_plan(monkeypatch, slow):
+    from lngadp import planner, study
+
+    def stop(kind):
+        def f(case):
+            raise kind("stopped")
+        return f
+    monkeypatch.setattr(planner, "plan_a", stop(planner.NoPlan))
+    monkeypatch.setattr(planner, slow, stop(planner.OutOfTime))
+    with pytest.raises(planner.OutOfTime):
+        study.one_variant("base")
+
+
 def test_the_same_request_on_the_board():
     a = json.loads((ROOT / "web" / "public" / "board.json").read_text(encoding="utf-8"))["answers"]["B15"]["214"]
     assert a["status"] == "consent" and [(o["ship"], abs(o["to"] - o["from"])) for o in a["others"]] == [("A18", 1)]
