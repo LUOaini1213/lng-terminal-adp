@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 from .checker import Problem, balances, check_limits, margin_excess, margins
 from .model import DAYS, Case, day_name
-from .planner import NoPlan, Program
+from .planner import NoPlan, OutOfTime, Program
 
 FREE, CONSENT, NO = "can be given", "needs consent", "not possible"
 
@@ -17,6 +17,7 @@ class Answer:
     status: str
     reasons: tuple[Problem, ...]  # what this change alone would break
     others: tuple[tuple[str, int, int], ...] = ()  # ships of others that would have to move: id, from, to
+    proven: bool = True  # False: a "no" where the planner had a way but the checker did not accept it
 
 
 def at_date(case: Case, plan: dict[str, int], today: int, stocks: dict[str, float]) -> Case:
@@ -44,7 +45,7 @@ def judge(case: Case, before_plan: dict[str, int], plan: dict[str, int], extras=
     return tuple(check_limits(case, plan, extras) + margins(case, plan, extras, before))
 
 
-def _with_others(case: Case, plan: dict[str, int], ship: str, day: int, free_from: int):
+def _with_others(case: Case, plan: dict[str, int], ship: str, day: int, free_from: int, seconds: float):
     """Could it work if ships of others that are not locked moved by up to a week? The fewest such moves."""
     owner = {s.id: s.customer for s in case.ships}
     flex = int(case.p["flex_days"])
@@ -53,13 +54,18 @@ def _with_others(case: Case, plan: dict[str, int], ship: str, day: int, free_fro
     allowed[ship] = [day]
     q = Program(replace(case, ships=tuple(s for s in case.ships if s.id in plan)), allowed=allowed,
                 base={**plan, ship: day}, slack=margin_excess(case, plan))
-    x, _ = q.solve(q.pad_y(q.move + 0.0))
+    x, r = q.solve(q.pad_y(q.move + 0.0), seconds=seconds)
+    if r.status != 0:
+        raise OutOfTime(f"{ship} on {day_name(day)}: {r.message}")  # a way, but maybe not the fewest moves
     new = q.read(x, None, True).plan
     return new, tuple((i, plan[i], d) for i, d in sorted(new.items()) if i != ship and d != plan[i])
 
 
-def change_date(case: Case, plan: dict[str, int], ship: str, days, today: int = 0) -> list[Answer]:
-    """`case` must already be the year seen from `today` (see `at_date`)."""
+def change_date(case: Case, plan: dict[str, int], ship: str, days, today: int = 0, seconds: float = 300) -> list[Answer]:
+    """`case` must already be the year seen from `today` (see `at_date`).
+
+    Raises OutOfTime if the solver needs more than `seconds` for one day: a slow computer must not turn into a "no".
+    """
     free_from, out = locked_until(today), []
     if plan[ship] < free_from:
         raise ValueError(f"{ship} on {day_name(plan[ship])} is locked: only ships from {day_name(free_from)} on can move")
@@ -72,11 +78,13 @@ def change_date(case: Case, plan: dict[str, int], ship: str, days, today: int = 
             out.append(Answer(day, FREE, ()))
             continue
         try:
-            moved, others = _with_others(case, plan, ship, day, free_from)
+            moved, others = _with_others(case, plan, ship, day, free_from, seconds)
             ok = others and not judge(case, plan, moved)
+        except OutOfTime:
+            raise
         except NoPlan:
-            ok = False
-        out.append(Answer(day, CONSENT if ok else NO, reasons, others if ok else ()))
+            ok, others = False, None
+        out.append(Answer(day, CONSENT if ok else NO, reasons, others if ok else (), ok or others is None))
     return out
 
 
