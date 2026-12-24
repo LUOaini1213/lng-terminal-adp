@@ -1,6 +1,6 @@
 # lng-terminal-adp
 
-**A second check before an LNG terminal says yes.** A customer wants another arrival day, or a spot ship asks for
+**A second check before an LNG (liquefied natural gas) terminal says yes.** A customer wants another arrival day, or a spot ship asks for
 room. This tool says which days work, which rule blocks the others, and who else would have to agree.
 
 The terminal, its customers and all ships are **fictional**. The rules follow three published documents, listed by
@@ -43,8 +43,10 @@ On 16 May customer Birch asks to move ship B15 from 29 July to 3 August. The tan
 
 **Why 3 August needs consent:** if ships run a day early or late, three of them could want two berths on 4 August.
 It works if ship C10 moves from 5 to 6 August, so its owner has to agree. The reply is due in three working days, and
-the draft letter names no other customer. (On the board, seen from January, the solver names A18 instead: one day as well.) The tool also reports what was wrong *before* the request: with the lower
+the draft letter names no other customer. The tool also reports what was wrong *before* the request: with the lower
 stock, the safety margin at the bottom of the tanks is already missed on 12 June. That is not blamed on Birch.
+
+The board shows the same request as seen from January. There the solver names A18 instead of C10; both moves cost one day.
 
 **The same plan as a workbook:** [results/plan.xlsx](results/plan.xlsx). Change a planned date, or enter a ship and a new day
 on the sheet *Change*, and stock, berths and flags follow. It checks the limits on plan; early and late ships are left to
