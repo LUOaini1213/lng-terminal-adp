@@ -39,10 +39,10 @@ def _hours(case: Case) -> tuple[float, float]:
 class Program:
     """Rows shared by all plans. Columns: one per ship and allowed day, then one per day for spot business."""
 
-    def __init__(self, case: Case, spot: Extra | None = None, fixed: dict[str, int] | None = None, pad: float = 0.0,
+    def __init__(self, case: Case, *spots: Extra, fixed: dict[str, int] | None = None, pad: float = 0.0,
                  allowed: dict[str, list[int]] | None = None, base: dict[str, int] | None = None, cuts: bool = False,
-                 slack: dict[str, np.ndarray] | None = None):
-        p, self.case, self.spot = case.p, case, spot
+                 slack: dict[str, np.ndarray] | None = None, after_cuts: bool = False):
+        p, self.case, self.spots = case.p, case, spots
         flex, e = int(p["flex_days"]), int(p["early_late_days"])
         start, run = _hours(case)
         full = (start + run) / 24 - 1  # share of the next day gone when an unloading ends
@@ -53,7 +53,7 @@ class Program:
                     else range(max(0, want - flex), min(DAYS - 3, want + flex) + 1))
             cols += [(i, d, abs(d - want), s.volume) for d in days]
         self.ship, self.day, self.move, vol = (np.array(x) for x in zip(*cols))
-        self.nx, self.ny = len(cols), DAYS if spot else 0
+        self.nx, self.ny = len(cols), DAYS * len(spots)
         use, dev = case.total_sendout, p["sendout_dev"]
         before = np.concatenate([[0.0], np.cumsum(use)[:-1]])  # sent out up to the start of day t
         n = int(p["dev_days"])
@@ -64,6 +64,7 @@ class Program:
             then = np.concatenate([np.zeros(n), now[:-n]]) if n else now
             return now, now - np.maximum(then, before[case.since])
 
+        self.after_cuts = after_cuts
         self.rows, self.lo, self.hi, self.judged = [], [], [], T >= case.since
         past = self.day < case.since  # already in: neither early nor late
         x_in = lambda lag: vol * (self.day[None, :] <= T[:, None] - np.where(past, 1, lag))
@@ -81,8 +82,9 @@ class Program:
         low = opening - out - dev * recent
         y_high, y_low = self._spot_rows(full, start / 24, e)
         self.add(x_in(1 - e), y_high, -np.inf, tops - pad - high)
-        self.add(x_in(1 + e), None, floor + pad - low, np.inf)  # nobody comes
-        if spot:
+        if not after_cuts:
+            self.add(x_in(1 + e), None, floor + pad - low, np.inf)  # nobody comes
+        if spots:
             self.add(x_in(1 - e), None, -np.inf, tops - pad - high)
             self.add(x_in(1 + e), y_low, floor + pad - low, np.inf)  # everybody comes
         # berths, every stay widened by the margin on both sides
@@ -90,11 +92,11 @@ class Program:
         for clock in (p["arrive_hour"], (b - 1) % 24):  # stays begin at one clock time and end at another
             at = lambda d: (d * 24 + a <= T[:, None] * 24 + clock) & (T[:, None] * 24 + clock < d * 24 + b)
             d = np.arange(DAYS)[None, :]
-            y = at(d) * 1.0 + (at(d + spot.stay) if spot.stay else 0) if spot else None
+            y = np.hstack([at(d) * 1.0 + (at(d + s.stay) if s.stay else 0) for s in spots]) if spots else None
             self.add(at(self.day[None, :]) * 1.0, y, -np.inf, berths.astype(float))
         # customer accounts, on plan
         owner = np.array([case.ships[i].customer for i in self.ship])
-        for c in case.customers:
+        for c in () if after_cuts else case.customers:
             s = case.sendout[c.name]
             sent = np.concatenate([[0.0], np.cumsum(s)[:-1]])
             mine = x_in(1) * (owner == c.name)
@@ -117,25 +119,35 @@ class Program:
         self.hi.append(np.broadcast_to(hi, (m,)).astype(float))
 
     def _spot_rows(self, full: float, start: float, e: int):
-        if not self.spot:
+        """Stock held for spot business at the highest and lowest hour of each day, and its own limits."""
+        if not self.spots:
             return None, None
-        s, d, t = self.spot, np.arange(DAYS)[None, :], T[:, None]
-        if s.stay:
-            high = (d <= t - 1 + e) & (d + s.stay + e >= t)
-            low = (d <= t - 1 - e) & (d + s.stay - e >= t)
-            return s.volume * high, s.volume * low
-        sent = lambda part: (1 - s.replaces) * s.volume / s.regas * np.clip(t + part - (d + 1), 0, s.regas)
-        end = s.volume - (1 - s.replaces) * s.volume / s.regas * np.clip(DAYS - (np.arange(DAYS) + 1), 0, s.regas)
-        self.add(np.zeros((1, self.nx)), end[None, :], -np.inf, np.array([self.case.p["yearend_extra_m3"]]))
-        daily = ((d + 1 <= t) & (t < d + 1 + s.regas)) * (1 - s.replaces) * s.volume / s.regas
-        self.add(np.zeros((DAYS, self.nx)), daily, -np.inf, self.case.p["regas_max_m3d"] - self.case.total_sendout)
-        return s.volume * (d <= t - 1 + e) - sent(full), s.volume * (d <= t - 1 - e) - sent(start)
+        d, t, high, low, left, daily = np.arange(DAYS)[None, :], T[:, None], [], [], [], []
+        for s in self.spots:
+            if s.stay:
+                high.append(s.volume * ((d <= t - 1 + e) & (d + s.stay + e >= t)))
+                low.append(s.volume * ((d <= t - 1 - e) & (d + s.stay - e >= t)))
+                left.append(np.zeros((1, DAYS)))
+                daily.append(np.zeros((DAYS, DAYS)))
+            else:
+                rate = (1 - s.replaces) * s.volume / s.regas
+                sent = lambda part: rate * np.clip(t + part - (d + 1), 0, s.regas)
+                high.append(s.volume * (d <= t - 1 + e) - sent(full))
+                low.append(s.volume * (d <= t - 1 - e) - sent(start))
+                left.append(s.volume - rate * np.clip(DAYS - (d + 1), 0, s.regas))
+                daily.append(((d + 1 <= t) & (t < d + 1 + s.regas)) * rate)
+        # gas that spot business leaves behind at year end, less the ships that were dropped for it
+        dropped = -self.case.p["cargo_m3"] * np.ones((1, self.nx)) if self.after_cuts else np.zeros((1, self.nx))
+        kept = self.case.p["cargo_m3"] * len(self.case.ships) if self.after_cuts else 0.0
+        self.add(-dropped, np.hstack(left), -np.inf, np.array([self.case.p["yearend_extra_m3"] + kept]))
+        self.add(np.zeros((DAYS, self.nx)), np.hstack(daily), -np.inf, self.case.p["regas_max_m3d"] - self.case.total_sendout)
+        return np.hstack(high), np.hstack(low)
 
-    def solve(self, objective: np.ndarray, extra_rows=(), first_day: int = 0, seconds: float = 20):
+    def solve(self, objective: np.ndarray, extra_rows=(), first_day=0, seconds: float = 20):
+        """`first_day`: the first day spot business may come in, one number or one per kind."""
         upper = np.ones(self.nx + self.ny)
-        if self.spot:
-            last = DAYS - (self.spot.stay + 4 if self.spot.stay else 4)
-            upper[self.nx :] = (T >= first_day) & (T < last)
+        for k, (s, first) in enumerate(zip(self.spots, np.broadcast_to(first_day, (len(self.spots),)))):
+            upper[self.nx + k * DAYS : self.nx + (k + 1) * DAYS] = (T >= first) & (T < DAYS - s.stay - 4)
         a = vstack(self.rows + [csr_matrix(r[None, :]) for r, _, _ in extra_rows])
         lo = np.concatenate(self.lo + [[r[1]] for r in extra_rows])
         hi = np.concatenate(self.hi + [[r[2]] for r in extra_rows])
@@ -151,8 +163,8 @@ class Program:
     def read(self, x: np.ndarray, bound, optimal) -> Result:
         on = x[: self.nx] > 0.5
         plan = {self.case.ships[i].id: int(d) for i, d in zip(self.ship[on], self.day[on])}
-        s = self.spot
-        extras = tuple(Extra(int(d), s.volume, s.stay, s.regas, s.replaces) for d in np.flatnonzero(x[self.nx :] > 0.5))
+        extras = tuple(Extra(int(d), s.volume, s.stay, s.regas, s.replaces) for k, s in enumerate(self.spots)
+                       for d in np.flatnonzero(x[self.nx + k * DAYS : self.nx + (k + 1) * DAYS] > 0.5))
         return Result(plan, int(self.move[on].sum()), extras, bound, optimal)
 
 
@@ -225,3 +237,36 @@ def windows(case: Case, plan: dict[str, int], spot: Extra, first_day: int = 0, m
         x, _ = q.solve(np.concatenate([np.zeros(q.nx), T * 1.0]), rows + [(-want, best - 1e-6, np.inf)], first_day)
         return q.read(x, bound, best == bound)
     return _checked(make, case)
+
+
+def both_kinds(case: Case, plan: dict[str, int], spots: int, lead: int) -> Result:
+    """`spots` spot cargoes of new demand are taken; how many store-and-reload windows are left?"""
+    def make(pad):
+        q = Program(case, store_and_reload(case), spot_regas(case, 0.0), fixed=plan, pad=pad)
+        stores = np.concatenate([np.zeros(q.nx), -np.ones(DAYS), np.zeros(DAYS)])
+        taken = np.concatenate([np.zeros(q.nx + DAYS), np.ones(DAYS)])
+        x, r = q.solve(stores, [(taken, spots - 1e-6, spots + 1e-6)], (0, lead))
+        n = int(x[q.nx : q.nx + DAYS].sum())
+        return q.read(x, int(np.floor(-r.mip_dual_bound + 1e-6)), n == int(np.floor(-r.mip_dual_bound + 1e-6)))
+    return _checked(make, case)
+
+
+def replacing_with_cuts(case: Case, plan: dict[str, int], cuts: int, lead: int) -> tuple[int, tuple[str, ...]]:
+    """Spot gas that contract customers use instead of their own, with up to `cuts` of their ships dropped for it.
+
+    Ships are dropped only once the spot cargo is confirmed, so the plan without spot business is `plan`, unchanged.
+    The gas replaces what the owner of the dropped ship would have used, so customer accounts are not affected.
+    """
+    q = Program(case, spot_regas(case, 1.0), fixed=plan, cuts=True, after_cuts=True)
+    want = np.concatenate([1e-4 * -np.ones(q.nx), -np.ones(q.ny)])
+    keep = (q.pad_y(np.ones(q.nx)), len(plan) - cuts - 1e-6, np.inf)
+    x, _ = q.solve(want, [keep], lead)
+    r = q.read(x, None, True)
+    left = [p for p in tank_rules(case, r.plan, r.extras)]
+    if left:
+        raise NoPlan(str(left[:2]))
+    return len(r.extras), tuple(sorted(set(plan) - set(r.plan)))
+
+
+def tank_rules(case: Case, plan: dict[str, int], extras) -> list:
+    return [p for p in check(case, plan, extras) if p.rule not in ("borrowing limit", "customer stock limit")]
