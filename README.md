@@ -21,6 +21,10 @@ It works if ship C10 moves from 5 to 6 August, so its owner has to agree. The re
 the draft letter names no other customer. The tool also reports what was wrong *before* the request: with the lower
 stock, the safety margin at the bottom of the tanks is already missed on 12 June. That is not blamed on Birch.
 
+**The same plan as a workbook:** [results/plan.xlsx](results/plan.xlsx). Change a planned date, or enter a ship and a new day
+on the sheet *Change*, and stock, berths and flags follow. It checks the limits on plan; early and late ships are left to
+the program. A one-page summary is in [docs/one_page.md](docs/one_page.md).
+
 ## How much room is there for spot business?
 
 A store-and-reload ship leaves 158,000 m³ in the tanks for 30 days. How many fit depends on how far customers move:
@@ -80,6 +84,7 @@ All inputs are in [data/assumptions.csv](data/assumptions.csv), each with its so
 
 - On 8 small cases the planner's answer equals the best of all 625 plans, tried one by one.
 - Physical stock and the sum of the customer accounts agree in every hour.
+- The workbook was recalculated in WPS Spreadsheets; all 4,665 formula cells show the value the program works out.
 - 20 mistakes were planted one at a time, such as swapping early and late or ignoring a tank outage. The tests notice
   every one.
 
