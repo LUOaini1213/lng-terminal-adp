@@ -1,6 +1,7 @@
 # Design of the web board
 
-Written and committed before the answers were computed and before the page was built.
+Written and committed before the answers were computed and before the page was built. Only 18 answers, for three ships,
+had been tried by then, to see how long the work would take. (This sentence was added later.)
 
 ## Who it is for and what it answers
 

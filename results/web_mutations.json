@@ -1,6 +1,6 @@
 {
- "planted": 23,
- "noticed": 23,
+ "planted": 25,
+ "noticed": 25,
  "each": {
   "early and late ships swapped": true,
   "gas counted an hour late": true,
@@ -19,11 +19,13 @@
   "right arrow goes left": true,
   "locked ship moves by keyboard": true,
   "nobody is told that the first ship went back": true,
+  "no answer while an unchosen ship is dragged": true,
   "a no without proof looks proven": true,
   "results of older code are used": true,
   "days before the lock are tried": true,
   "lines without ships a day off": true,
   "simple method counts margins too": true,
-  "running out of time becomes a no": true
+  "running out of time becomes a no": true,
+  "an unfinished search is called the fewest moves": true
  }
 }

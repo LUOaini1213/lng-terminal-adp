@@ -28,6 +28,7 @@ export function TankChart({ b, from, length, planned, moved, changed }: Props) {
   const days = Array.from({ length }, (_, i) => from + i).filter((d) => weekday(b, d) === 1)
   const low = hours.reduce((a, h) => (moved.low[h]! < moved.low[a]! ? h : a))
   const high = hours.reduce((a, h) => (moved.high[h]! > moved.high[a]! ? h : a))
+  const left = x(low) > width / 2 // the name of the lowest level keeps clear of the lowest point
   const point = (e: PointerEvent<SVGSVGElement>) => {
     const box = e.currentTarget.getBoundingClientRect()
     const h = from * 24 + Math.floor(((e.clientX - box.left) / box.width) * length * 24)
@@ -95,7 +96,7 @@ export function TankChart({ b, from, length, planned, moved, changed }: Props) {
           <text className="limit-name" x={width - 4} y={y(b.top) + 15}>
             Highest level {cubic(b.top)}
           </text>
-          <text className="limit-name" x={width - 4} y={y(b.bottom) - 5}>
+          <text className={`limit-name ${left ? 'left' : ''}`} x={left ? 4 : width - 4} y={y(b.bottom) - 5}>
             Lowest level {cubic(b.bottom)}
           </text>
           {hover !== null && <line className="cross" x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={H - PAD.bottom} />}

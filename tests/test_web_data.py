@@ -1,5 +1,6 @@
 """The stored answers behind the web board, and the words it shows."""
 import json
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -69,6 +70,13 @@ def test_running_out_of_time_is_not_a_no():
     ship, day, _ = some("consent", 1)[0]
     with pytest.raises(pl.OutOfTime):
         ch.change_date(CASE, PLAN, ship, [day], seconds=1e-6)
+
+
+def test_a_way_found_when_time_ran_out_is_not_called_the_fewest_moves(monkeypatch):
+    ship, day, _ = some("consent", 1)[0]
+    monkeypatch.setattr(pl.Program, "solve", lambda self, *_, **__: (None, SimpleNamespace(status=1, message="time limit")))
+    with pytest.raises(pl.OutOfTime):
+        ch.change_date(CASE, PLAN, ship, [day])
 
 
 def test_the_line_without_ships_is_straight_between_two_days():

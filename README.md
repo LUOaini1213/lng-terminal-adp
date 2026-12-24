@@ -21,7 +21,7 @@ to move, and the gas in the tanks.
 | can be given | 597 | `results/web_board.json#by_status.free` |
 | need another customer's consent | 593 | `results/web_board.json#by_status.consent` |
 | not possible, each with its rule | 128 | `results/web_board.json#by_status.no` |
-| Yes if only the limits themselves are checked, on plan | 996 | `results/web_board.json#limits_only_method.says_yes` |
+| Yes if only the limits themselves (tanks, berths, borrowing, ships per month) are checked, on plan | 996 | `results/web_board.json#limits_only_method.says_yes` |
 | of these, need consent once early or late ships and off-plan send-out count | 396 | `results/web_board.json#limits_only_method.of_these_need_consent` |
 | of these, not possible | 3 | `results/web_board.json#limits_only_method.of_these_not_possible` |
 
@@ -30,7 +30,7 @@ looks it up. The page itself only adds and subtracts volumes for the tank curve.
 the page and a fresh run of the planner were identical 100 times, and the curves differ by at most 0.05 m³.
 
 The board shows the plan as it stands on 1 January. The question, the pass marks and what is left out were fixed
-beforehand in [docs/design.md](docs/design.md).
+beforehand in [docs/design.md](docs/design.md), after a trial of 18 answers to see how long the work takes.
 
 ## One request, answered
 
@@ -113,7 +113,7 @@ All inputs are in [data/assumptions.csv](data/assumptions.csv), each with its so
 - Physical stock and the sum of the customer accounts agree in every hour.
 - The workbook was recalculated in WPS Spreadsheets; all 4,665 formula cells show the value the program works out.
 - 20 mistakes were planted one at a time, such as swapping early and late or ignoring a tank outage. The tests notice
-  every one. The same was done with 23 mistakes in the board and its data; all were noticed.
+  every one. The same was done with 25 mistakes in the board and its data; all were noticed.
 - The board: one change of date by keyboard alone and one by touch at 375 pixels are tested in a browser. Lighthouse
   gives 100 for accessibility and 99 for performance (phone setting, page served from the same computer).
 - The solver may run out of time on a slow computer. That is now an error; it used to be read as "not possible".
@@ -121,6 +121,8 @@ All inputs are in [data/assumptions.csv](data/assumptions.csv), each with its so
 ## Limits
 
 - The board changes one ship at a time and always starts from the same plan.
+- "Not possible" means: with the other ships of the customer who asks left where they are. In 125 of the 128 cases that
+  customer would pass its own borrowing limit, which nobody else's move can change.
 - One ship size, two equal berths, no weather, no gas quality, no hourly nominations.
 - Rules marked "assumption" are mine. A real terminal's contracts would replace them.
 - Plan A moves 39 ship-days because the made-up requests clash often. Real requests may clash less.
@@ -138,7 +140,7 @@ python tools/build_web_data.py    # all answers for the board; took 74 minutes o
 cd web && npm ci && npm run dev   # the board on this computer (Node 24)
 npm test && npm run build && npm run e2e
 cd .. && python tools/check_web.py            # page against planner, 100 random changes
-python tools/mutation_check_web.py            # plant 23 mistakes in the board
+python tools/mutation_check_web.py            # plant 25 mistakes in the board
 ```
 
 Code: MIT licence.

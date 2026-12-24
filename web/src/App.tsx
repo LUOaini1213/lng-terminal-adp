@@ -83,8 +83,9 @@ export function Schedule({ board: b }: { board: Board }) {
   const narrow = useNarrow()
   const length = narrow ? 28 : 42
   const [{ now, past }, act] = useReducer(history, START)
-  const [selected, setSelected] = useState<string | null>(null)
+  const [picked, setSelected] = useState<string | null>(null)
   const [drag, setDrag] = useState<Change | null>(null)
+  const selected = drag?.ship ?? picked // the ship in hand shows its answer before it is let go
   const [month, setMonth] = useState(monthOf(b, b.firstFree))
   const [from, setFrom] = useState(b.firstFree)
   const [note, setNote] = useState('')
@@ -167,7 +168,7 @@ export function Schedule({ board: b }: { board: Board }) {
         </div>
       </div>
       <p className="note" role="status">
-        {note}
+        {drag ? '' : note}
       </p>
       {narrow ? (
         <ShipList b={b} month={month} selected={selected} change={shown} onSelect={select}>

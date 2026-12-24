@@ -34,12 +34,14 @@ MUTANTS = [
     ("right arrow goes left", P, "ArrowRight: day + 1", "ArrowRight: day - 1"),
     ("locked ship moves by keyboard", P, "if (isLocked(b, s)) onSelect(s.id)", "if (false) onSelect(s.id)"),
     ("nobody is told that the first ship went back", A, "now && now.ship !== id", "now && now.ship === id"),
+    ("no answer while an unchosen ship is dragged", A, "drag?.ship ?? picked", "picked"),
     ("a no without proof looks proven", W, "if not a.proven:", "if False:"),
     ("results of older code are used", W, 'if part.get("fingerprint") != mark:', "if not part:"),
     ("days before the lock are tried", W, "if ch.locked_until(TODAY) <= d <= DAYS - 3", "if 0 <= d <= DAYS - 3"),
     ("lines without ships a day off", W, "line[23::24]", "line[22::24]"),
     ("simple method counts margins too", W, 'all("with margin" in r["rule"]', 'not any("with margin" in r["rule"]'),
     ("running out of time becomes a no", C, "        except OutOfTime:\n            raise\n", ""),
+    ("an unfinished search is called the fewest moves", C, "if r.status != 0:", "if False:"),
 ]
 
 

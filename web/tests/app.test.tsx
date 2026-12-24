@@ -58,9 +58,22 @@ test('a "no" names the rule, and does not claim a proof it does not have', async
   press('C01', 'ArrowLeft')
   expect(screen.getByTestId('answer').textContent).toContain('Not possible')
   expect(screen.getByText('Rule: Lowest tank level')).toBeTruthy()
-  expect(screen.getByText(/There is no way, even if/)).toBeTruthy()
+  expect(screen.getByText(/There is no way, even if/).textContent).toContain('The other ships of Cherry stay on their planned days.')
   press('C01', 'ArrowLeft')
   expect(screen.getByText(/No way was found, even if/)).toBeTruthy()
+})
+
+test('while an unchosen ship is dragged its answer is already shown; Escape goes back to nothing chosen', async () => {
+  await open()
+  const c01 = ship('C01')
+  Object.assign(c01, { setPointerCapture() {} })
+  c01.closest('.lanes')!.getBoundingClientRect = () => ({ width: 420 }) as DOMRect // ten pixels a day
+  fireEvent.pointerDown(c01, { button: 0, clientX: 300, pointerId: 1 })
+  fireEvent.pointerMove(c01, { clientX: 220, pointerId: 1 })
+  expect(screen.getByTestId('answer').textContent).toContain('Needs consent')
+  expect(screen.getByText('Days for C01')).toBeTruthy()
+  fireEvent.keyDown(c01, { key: 'Escape' })
+  expect(screen.getByText('No ship chosen')).toBeTruthy()
 })
 
 test('Home and End stop at the first and last day', async () => {

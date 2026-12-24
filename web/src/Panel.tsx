@@ -73,7 +73,8 @@ export function Panel({ b, ship, day, other, before, after, onMove }: Props) {
         )}
         {a.status === 'no' && (
           <p>
-            {a.unproven ? 'No way was found' : 'There is no way'}, even if ships of other customers moved by up to {b.flex} days.
+            {a.unproven ? 'No way was found' : 'There is no way'}, even if ships of other customers moved by up to {b.flex} days. The
+            other ships of {ship.customer} stay on their planned days.
           </p>
         )}
         {a.reasons && (

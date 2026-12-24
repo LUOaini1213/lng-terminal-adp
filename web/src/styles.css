@@ -128,6 +128,7 @@ footer { margin-top: 24px; font-size: 13px; color: var(--soft); }
 .before { fill: none; stroke: #767676; stroke-width: 1.5; stroke-dasharray: 4 3; }
 .limit { stroke: var(--no); stroke-width: 1.5; }
 .limit-name { font-size: 12px; fill: var(--no); text-anchor: end; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.limit-name.left { text-anchor: start; }
 .cross { stroke: var(--soft); }
 .tip { position: absolute; top: 30px; display: grid; padding: 6px 10px; font-size: 12px; background: #fff; border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 2px 8px rgb(0 0 0 / 12%); pointer-events: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 

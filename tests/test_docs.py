@@ -83,6 +83,13 @@ def test_statements_without_a_table():
     assert f"{len(runpy.run_path(str(ROOT / 'tools' / 'mutation_check.py'))['MUTANTS'])} mistakes were planted" in README
 
 
+def test_most_refusals_are_the_customers_own_borrowing_limit():
+    answers = json.loads((ROOT / "web" / "public" / "board.json").read_text(encoding="utf-8"))["answers"].values()
+    no = [{r["rule"] for r in x["reasons"]} for a in answers for x in a.values() if x["status"] == "no"]
+    own = sum("borrowing limit" in rules for rules in no)
+    assert f"In {own} of the {len(no)} cases" in " ".join(README.split())
+
+
 def test_the_same_request_on_the_board():
     a = json.loads((ROOT / "web" / "public" / "board.json").read_text(encoding="utf-8"))["answers"]["B15"]["214"]
     assert a["status"] == "consent" and [(o["ship"], abs(o["to"] - o["from"])) for o in a["others"]] == [("A18", 1)]
