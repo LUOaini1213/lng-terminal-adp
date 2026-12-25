@@ -30,6 +30,10 @@ class NoPlan(RuntimeError):
     """No plan keeps every rule within the allowed moves."""
 
 
+class OutOfTime(NoPlan):
+    """The solver ran out of time. This does not show that there is no plan."""
+
+
 def _hours(case: Case) -> tuple[float, float]:
     """Hour of the day when an unloading starts, and hours it runs."""
     p = case.p
@@ -154,7 +158,7 @@ class Program:
         r = milp(objective, constraints=LinearConstraint(a, lo, hi), integrality=np.ones(len(upper)),
                  bounds=Bounds(np.zeros(len(upper)), upper), options={"time_limit": seconds, "mip_rel_gap": 0.0})
         if r.x is None:
-            raise NoPlan(r.message)
+            raise (OutOfTime if r.status == 1 else NoPlan)(r.message)
         return np.round(r.x), r
 
     def pad_y(self, v: np.ndarray) -> np.ndarray:

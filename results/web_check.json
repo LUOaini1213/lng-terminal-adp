@@ -1,0 +1,14 @@
+{
+ "fingerprint": "cd3ecf864183cd21dd19453449417acb5498b93cc6aa7e567c03f764320a9920",
+ "seed": 20261224,
+ "drawn": 100,
+ "identical": 100,
+ "different": [],
+ "drawn_by_status": {
+  "free": 39,
+  "consent": 51,
+  "no": 10
+ },
+ "curve_points_compared": 2628000,
+ "largest_curve_gap_m3": 0.05
+}

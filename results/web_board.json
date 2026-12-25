@@ -1,0 +1,28 @@
+{
+ "ships_that_can_move": 67,
+ "ships_locked": 13,
+ "answers": 1318,
+ "by_status": {
+  "free": 597,
+  "consent": 593,
+  "no": 128
+ },
+ "no_without_a_rule": 0,
+ "no_not_proven": 0,
+ "days_blocked_by_rule": {
+  "berth with margin": 631,
+  "tank bottom with margin": 209,
+  "berth": 183,
+  "borrowing limit": 125,
+  "tank bottom": 53,
+  "tank top with margin": 44,
+  "ships per month": 33,
+  "tank top": 7
+ },
+ "limits_only_method": {
+  "says_yes": 996,
+  "of_these_need_consent": 396,
+  "of_these_not_possible": 3
+ },
+ "most_ships_of_others_to_move": 4
+}

@@ -1,0 +1,9 @@
+{
+ "lighthouse": "13.9.1",
+ "date": "2026-12-24",
+ "page": "npm run build, served by vite preview on the same computer; first view, no ship chosen",
+ "accessibility": 100,
+ "performance": 99,
+ "accessibility_desktop": 100,
+ "performance_desktop": 100
+}
