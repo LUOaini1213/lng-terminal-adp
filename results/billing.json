@@ -104,28 +104,28 @@
    "billed_usd": 41137564.49,
    "should_be_usd": 41165837.59,
    "to_settle_usd": 28273.1,
-   "of_this_minimum_bill_usd": 32773.1,
+   "minimum_bill_inside_should_be_usd": 32773.1,
    "lng_to_give_back_m3": 0.0
   },
   "Birch": {
    "billed_usd": 34603521.18,
    "should_be_usd": 34603548.21,
    "to_settle_usd": 27.03,
-   "of_this_minimum_bill_usd": 0.0,
+   "minimum_bill_inside_should_be_usd": 0.0,
    "lng_to_give_back_m3": 3160.0
   },
   "Cedar": {
    "billed_usd": 23542157.14,
    "should_be_usd": 23059636.84,
    "to_settle_usd": -482520.3,
-   "of_this_minimum_bill_usd": 28117.91,
+   "minimum_bill_inside_should_be_usd": 28117.91,
    "lng_to_give_back_m3": 0.0
   },
   "Dogwood": {
    "billed_usd": 18126626.91,
    "should_be_usd": 18133900.68,
    "to_settle_usd": 7273.77,
-   "of_this_minimum_bill_usd": 12250.6,
+   "minimum_bill_inside_should_be_usd": 12250.6,
    "lng_to_give_back_m3": 0.0
   }
  },

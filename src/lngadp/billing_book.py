@@ -11,7 +11,7 @@ from calendar import monthrange
 
 from openpyxl import Workbook
 from openpyxl.formatting.rule import FormulaRule
-from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.styles import Alignment, Font
 from openpyxl.utils import get_column_letter as col
 
 from . import billing as b
@@ -19,12 +19,11 @@ from . import credit
 from .checker import stock
 from .model import ROOT, make_case
 from .study import OUT as STUDY
-from .workbook import FIRST, HEAD, INPUT, STAMP, remove_names
+from .workbook import BAD, FIRST, HEAD, INPUT, STAMP, remove_names
 
 PATH = ROOT / "results" / "billing.xlsx"
 USD, ENERGY, VOLUME, RATE, DAY = "#,##0.00", "#,##0", "#,##0.000", "#,##0.00##", "yyyy-mm-dd"
-RED = PatternFill("solid", fgColor="F8CBAD", bgColor="F8CBAD")  # a conditional format shows the background colour
-CAUSES = ["wrong month", "cubic metres billed as MMBtu", "retainage taken twice", "old tariff", "rounded to 1,000", "billed twice",
+CAUSES = ["cubic metres billed as MMBtu", "retainage taken twice", "old tariff", "rounded to 1,000", "billed twice", "wrong rate or unit shown",
           "no record for this line", "not explained"]
 
 
@@ -37,7 +36,9 @@ def build() -> tuple[Workbook, dict[tuple[str, str], object]]:
     """The workbook, and the value every formula cell must show, worked out by billing.py and credit.py."""
     wb, want, t = Workbook(), {}, b.tariff()
     right, bills, case = b.should_be(), b.read_bills(), make_case()
-    found = {id(f.line): f for f in b.check(bills, right)}
+    every, found = b.check(bills, right), {}
+    for f in every:
+        found.setdefault(id(f.line), {})["month" if f.cause == "wrong month" else "line"] = f
 
     def sheet(title, note, names, widths, first=False):
         ws = wb.active if first else wb.create_sheet()
@@ -64,7 +65,7 @@ def build() -> tuple[Workbook, dict[tuple[str, str], object]]:
             if i in yellow:
                 ws.cell(r, i).fill = INPUT
 
-    summary = sheet("Summary", "Fictional terminal, customers, bills and prices. Yellow cells on the other sheets may be changed; everything here follows.",
+    summary = sheet("Summary", "Fictional terminal, customers, bills and prices. Yellow cells on the other sheets may be changed; this sheet is worked out from them again. Added rows are not picked up.",
                     ["finding", "lines", "USD too much (+) or too little (-)", "LNG m3 too little"], [42, 16, 24, 20], first=True)
     # Tariff and records -------------------------------------------------------------------------------------------
     ws = sheet("Tariff", "Sources and clauses with links: docs/billing.md", ["key", "value", "unit", "basis", "note"], [18, 12, 18, 60, 70])
@@ -92,7 +93,7 @@ def build() -> tuple[Workbook, dict[tuple[str, str], object]]:
         given(ws, r, [x["invoice"], x["call"], x["visit"], float(x["fee"])], [None, None, None, USD], yellow=(4,))
         put(ws, f"E{r}", f"=Ships!G{call_row[x['call']]}", int(calls[call_row[x["call"]] - FIRST]["completed"][5:7]))
 
-    ws = sheet("Bookings", "Store-and-reload slots. They are charged in the month of booking.",
+    ws = sheet("Bookings", "Store-and-reload slots, charged in the month of booking. Enter a date under cancelled and a credit appears on Expected if the notice is long enough. Ship calls that took place stay on Ships.",
                ["booking", "customer", "booked", "slot", "cancelled", "MMBtu", "days of notice", "credit due"], [12, 12, 13, 13, 13, 14, 12, 12])
     booking_row, cargo = {}, case.p["cargo_m3"]
     for r, x in enumerate(b.table("bookings"), FIRST):
@@ -106,18 +107,21 @@ def build() -> tuple[Workbook, dict[tuple[str, str], object]]:
         put(ws, f"H{r}", f'=IF(E{r}="","no",IF(G{r}>={ref["cancel_days"]},"yes","no"))', "yes" if off and notice >= t["cancel_days"] else "no")
 
     # Expected -----------------------------------------------------------------------------------------------------
-    ws = sheet("Expected", "Every line is a formula on the sheets Tariff, Ships, Surveyor and Bookings.",
+    ws = sheet("Expected", "Every line is worked out from Tariff, Ships, Surveyor and Bookings. Red: this line is missing from the bills. Month 0: nothing is due.",
                ["key", "customer", "month (13 = year end)", "charge", "reference", "quantity", "unit", "rate", "amount USD", "m3 behind it", "rate before the new tariff",
-                "times on the bills", "flag"], [30, 11, 10, 15, 16, 16, 9, 12, 16, 15, 12, 10, 12])
+                "times on the bills", "flag", "where it comes from"], [30, 11, 10, 15, 16, 16, 9, 12, 16, 15, 12, 10, 12, 26])
     end, bill_end = FIRST + len(right) - 1, FIRST + len(bills) - 1
     E = lambda c: f"Expected!${c}${FIRST}:${c}${end}"
     B = lambda c: f"Bills!${c}${FIRST}:${c}${bill_end}"
     S = lambda c: f"Ships!${c}${FIRST}:${c}${FIRST + len(calls) - 1}"
     ship_energy = energy(f"ROUND({cargo:.0f}/(1-{ref['retainage']}),3)", ref["plan_heat"])
     ships_of = {c.name: c.ships for c in case.customers}
+    look = {"surveyor": lambda x: f"Surveyor row {invoice_row[x.reference]}", "reservation": lambda x: "Tariff and contract", "minimum bill": lambda x: "Ships, all contract ships"}
+    look |= dict.fromkeys(("reload", "reload credit"), lambda x: f"Bookings row {booking_row[x.reference]}")
+    source_of = lambda x: look.get(x.charge, lambda x: f"Ships row {call_row[x.reference]}")(x)
     on_bills = {}
     for x in bills:
-        on_bills[x.key] = on_bills.get(x.key, 0) + 1
+        on_bills[x.key, x.customer] = on_bills.get((x.key, x.customer), 0) + 1
     for r, x in enumerate(right, FIRST):
         given(ws, r, [None, x.customer, None, x.charge, x.reference, None, x.unit])
         put(ws, f"A{r}", f'=D{r}&"|"&E{r}', f"{x.charge}|{x.reference}")
@@ -137,9 +141,9 @@ def build() -> tuple[Workbook, dict[tuple[str, str], object]]:
             month, q, rate, (m3, old) = f"Surveyor!E{i}", "1", f"Surveyor!D{i}", zero
         elif x.charge in ("reload", "reload credit"):
             i, back = booking_row[x.reference], x.charge == "reload credit"
-            month = f"MONTH(Bookings!{'E' if back else 'C'}{i})"
-            q = f'-IF(Bookings!H{i}="yes",Bookings!F{i},0)' if back else f"Bookings!F{i}"
-            rate, m3, old = new("reload", f"MONTH(Bookings!C{i})"), f"{'-' if back else ''}{cargo:.0f}", ref["reload"]
+            only = lambda x, none="0": f'IF(Bookings!H{i}="yes",{x},{none})' if back else x
+            month, q = only(f"MONTH(Bookings!{'E' if back else 'C'}{i})"), only(f"{'-' if back else ''}Bookings!F{i}")
+            rate, m3, old = new("reload", f"MONTH(Bookings!C{i})"), only(f"{'-' if back else ''}{cargo:.0f}"), ref["reload"]
         elif x.charge == "reservation":
             month, rate, (m3, old) = f"{x.month}", new("reservation", f"C{r}"), ("0", ref["reservation"])
             q = f"ROUND({ships_of[x.customer]}*{ship_energy}/365*{monthrange(b.YEAR, x.month)[1]}/{ref['round_mmbtu']},0)*{ref['round_mmbtu']}"
@@ -152,37 +156,50 @@ def build() -> tuple[Workbook, dict[tuple[str, str], object]]:
         put(ws, f"I{r}", f"=ROUND(F{r}*H{r},2)", x.amount, USD)
         put(ws, f"J{r}", "=" + m3, float(x.m3), VOLUME)
         put(ws, f"K{r}", "=" + old, float(x.old_rate), RATE)
-        put(ws, f"L{r}", f"=COUNTIF({B('A')},A{r})", on_bills.get(x.key, 0))
-        put(ws, f"M{r}", f'=IF(AND(L{r}=0,F{r}<>0),"missing","ok")', "missing" if x.key not in on_bills and x.quantity else "ok")
+        put(ws, f"L{r}", f"=COUNTIFS({B('A')},A{r},{B('B')},B{r})", on_bills.get((x.key, x.customer), 0))
+        ws.cell(r, 14, source_of(x))
+        put(ws, f"M{r}", f'=IF(AND(L{r}=0,F{r}<>0),"missing","ok")', "missing" if (x.key, x.customer) not in on_bills and x.quantity else "ok")
 
     # Bills --------------------------------------------------------------------------------------------------------
-    ws = sheet("Bills", "Columns B to I are the made-up bills. Columns J to R compare them with the sheet Expected.",
-               ["key", "customer", "bill of month", "charge", "reference", "quantity", "unit", "rate", "amount USD", "line on Expected", "right month", "right quantity",
-                "right rate", "right amount USD", "finding", "USD off", "m3 off", "source of the right figure"],
-               [30, 11, 9, 15, 16, 16, 9, 12, 16, 10, 9, 16, 12, 16, 30, 16, 12, 70])
-    row_of = {x.key: i for i, x in enumerate(right, 1)}
+    missing = sum(f.line not in bills for f in every)
+    ws = sheet("Bills", "Columns B to I are the made-up bills, the rest compares them with Expected. Red: the line is wrong. A line that is missing from the bills is red on Expected instead. "
+               f"As stored: {len(found) - missing} red lines here, {missing} on Expected.",
+               ["key", "customer", "bill of month", "charge", "reference", "quantity", "unit", "rate", "amount USD", "line on Expected", "right month", "right quantity", "right unit",
+                "right rate", "right amount USD", "month", "finding", "USD in the wrong month", "USD off", "m3 off", "where the right figure comes from", "helper: against the record",
+                "helper: order among lines for one record"],
+               [30, 11, 9, 15, 16, 16, 9, 12, 16, 10, 9, 16, 9, 12, 16, 13, 30, 16, 16, 12, 34, 28, 14])
+    row_of = {x.key: i for i, x in enumerate(right, 1) if x.month}
     for r, x in enumerate(bills, FIRST):
-        f, n = found.get(id(x)), row_of.get(x.key, 0)
+        mine, n = found.get(id(x), {}), row_of.get(x.key, 0)
+        f, late = mine.get("line"), mine.get("month")
         n = n if n and right[n - 1].customer == x.customer else 0
-        y = right[n - 1] if n else b.Line(x.customer, 0, x.charge, x.reference, 0.0, x.unit, 0.0, 0.0, record="none")
-        given(ws, r, [None, x.customer, x.month, x.charge, x.reference, x.quantity, x.unit, x.rate, x.amount],
-              [None] * 5 + [VOLUME if x.unit == "m3" else ENERGY, None, RATE, USD], yellow=range(2, 10))
+        y = right[n - 1] if n else b.Line(x.customer, 0, x.charge, x.reference, 0.0, "none", 0.0, 0.0)
+        style = VOLUME if x.unit == "m3" else ENERGY
+        given(ws, r, [None, x.customer, x.month, x.charge, x.reference, x.quantity, x.unit, x.rate, x.amount], [None] * 5 + [style, None, RATE, USD], yellow=range(2, 10))
         put(ws, f"A{r}", f'=D{r}&"|"&E{r}', f"{x.charge}|{x.reference}")
-        put(ws, f"J{r}", f"=IFERROR(IF(INDEX({E('B')},MATCH(A{r},{E('A')},0))=B{r},MATCH(A{r},{E('A')},0),0),0)", n)
-        for c, source, value, style in (("K", "C", y.month, None), ("L", "F", float(y.quantity), VOLUME if x.unit == "m3" else ENERGY), ("M", "H", float(y.rate), RATE), ("N", "I", y.amount, USD)):
-            put(ws, f"{c}{r}", f'=IF(J{r}=0,0,INDEX({E(source)},J{r}))', value, style)
+        at = f"MATCH(A{r},{E('A')},0)"
+        put(ws, f"J{r}", f"=IFERROR(IF(AND(INDEX({E('B')},{at})=B{r},INDEX({E('C')},{at})>0),{at},0),0)", n)
+        for c, source, value, form in (("K", "C", y.month, None), ("L", "F", float(y.quantity), style), ("N", "H", float(y.rate), RATE), ("O", "I", y.amount, USD)):
+            put(ws, f"{c}{r}", f"=IF(J{r}=0,0,INDEX({E(source)},J{r}))", value, form)
+        put(ws, f"M{r}", f'=IF(J{r}=0,"none",INDEX({E("G")},J{r}))', y.unit)
         m3, old = f"INDEX({E('J')},J{r})", f"INDEX({E('K')},J{r})"
-        put(ws, f"O{r}", f'=IF(J{r}=0,"no record for this line",IF(COUNTIF(A${FIRST}:A{r},A{r})>1,"billed twice",IF(C{r}<>K{r},"wrong month",'
-            f'IF(AND(ABS(F{r}-L{r})<0.0005,ABS(I{r}-N{r})<0.005),"ok",IF(AND(G{r}="MMBtu",{m3}<>0,ABS(F{r}-{m3})<0.0005),"cubic metres billed as MMBtu",'
-            f'IF(AND(D{r}="LNG credited",ABS(F{r}-ROUND(L{r}*(1-{ref["retainage"]}),3))<0.0005),"retainage taken twice",'
-            f'IF(AND(ABS(F{r}-L{r})<0.0005,{old}<>M{r},ABS(I{r}-ROUND(L{r}*{old},2))<0.005),"old tariff",'
-            f'IF(AND(G{r}="MMBtu",F{r}=ROUND(L{r}/1000,0)*1000),"rounded to 1,000","not explained"))))))))', f.cause if f else "ok")
-        put(ws, f"P{r}", f'=IF(O{r}="ok",0,IF(OR(O{r}="wrong month",O{r}="billed twice",J{r}=0),I{r},ROUND(I{r}-N{r},2)))', f.usd if f else 0.0, USD)
-        put(ws, f"Q{r}", f'=IF(AND(D{r}="LNG credited",O{r}<>"ok",O{r}<>"billed twice",J{r}>0),ROUND(F{r}-L{r},3),0)', f.m3 if f else 0.0, VOLUME)
-        ws.cell(r, 18, y.record)
+        shows = lambda q, rate: f"ABS(F{r}-{q})<0.0005,EXACT(G{r},M{r}),ABS(H{r}-{rate})<0.0000005,ABS(I{r}-ROUND({q}*{rate},2))<0.005"
+        against = b.cause_of(x, y, t) or "ok" if n else "none"
+        put(ws, f"V{r}", f'=IF(J{r}=0,"none",IF(AND({shows(f"L{r}", f"N{r}")}),"ok",IF(AND(M{r}="MMBtu",{m3}<>0,{shows(m3, f"N{r}")}),"cubic metres billed as MMBtu",'
+            f'IF(AND(D{r}="LNG credited",{shows(f"ROUND(L{r}*(1-{ref["retainage"]}),3)", f"N{r}")}),"retainage taken twice",'
+            f'IF(AND({old}<>0,{old}<>N{r},{shows(f"L{r}", old)}),"old tariff",IF(AND(M{r}="MMBtu",{shows(f"(ROUND(L{r}/1000,0)*1000)", f"N{r}")}),"rounded to 1,000",'
+            f'IF(AND(ABS(F{r}-L{r})<0.0005,ABS(I{r}-O{r})<0.005),"wrong rate or unit shown","not explained")))))))', against)
+        rank = 0 if not n else 2 if x.month != y.month else 0 if against == "ok" else 1
+        put(ws, f"W{r}", f'=IF(J{r}=0,0,IF(C{r}<>K{r},2,IF(V{r}="ok",0,1))*10000+ROW())', rank * 10000 + r if n else 0)
+        put(ws, f"Q{r}", f'=IF(J{r}=0,"no record for this line",IF(COUNTIFS({B("A")},A{r},{B("B")},B{r},{B("W")},"<"&W{r})>0,"billed twice",V{r}))', f.cause if f else "ok")
+        put(ws, f"P{r}", f'=IF(OR(J{r}=0,Q{r}="billed twice",C{r}=K{r}),"ok","wrong month")', "wrong month" if late else "ok")
+        put(ws, f"R{r}", f'=IF(P{r}="ok",0,I{r})', late.usd if late else 0.0, USD)
+        put(ws, f"S{r}", f'=IF(Q{r}="ok",0,IF(OR(Q{r}="billed twice",J{r}=0),I{r},ROUND(I{r}-O{r},2)))', f.usd if f else 0.0, USD)
+        put(ws, f"T{r}", f'=IF(OR(D{r}<>"LNG credited",Q{r}="ok"),0,IF(OR(Q{r}="billed twice",J{r}=0),F{r},ROUND(F{r}-L{r},3)))', f.m3 if f else 0.0, VOLUME)
+        put(ws, f"U{r}", f'=IF(J{r}=0,"no record",INDEX({E("N")},J{r}))', source_of(y) if n else "no record")
 
     # Stock --------------------------------------------------------------------------------------------------------
-    ws = sheet("Stock", "Each customer's LNG in the tanks. A cargo is credited when unloading is completed. One line on a bill, wrong once, stays in every later month.",
+    ws = sheet("Stock", "Each customer's LNG in the tanks. A cargo is credited when unloading is completed. A line that is wrong once stays wrong in every later month. Sent-out volumes change this sheet only.",
                ["customer", "month", "opening m3", "credited m3", "sent out m3", "closing m3", "closing on the bills m3", "difference m3"], [12, 8, 16, 16, 16, 16, 18, 16])
     r, account = FIRST, b.stock_account(bills, right)
     for c in case.customers:
@@ -254,14 +271,16 @@ def build() -> tuple[Workbook, dict[tuple[str, str], object]]:
             f'&IF(L{r}="remind","; remind: replace by "&TEXT(Security!E{s},"yyyy-mm-dd"),""),3,300))', x.action)
 
     # Summary ------------------------------------------------------------------------------------------------------
-    ws, every = summary, b.check(bills, right)
+    ws, r = summary, FIRST + 1
     hits = lambda cause: [f for f in every if f.cause == cause]
-    r = FIRST
+    ws.cell(FIRST, 1, "wrong month")
+    put(ws, f"B{FIRST}", f"=COUNTIF({B('P')},A{FIRST})", len(hits("wrong month")))
+    put(ws, f"C{FIRST}", f"=SUM({B('R')})", b.half_up(sum(f.usd for f in hits("wrong month"))), USD)
     for cause in CAUSES:
         ws.cell(r, 1, cause)
-        put(ws, f"B{r}", f"=COUNTIF({B('O')},A{r})", len(hits(cause)))
-        put(ws, f"C{r}", f"=SUMIFS({B('P')},{B('O')},A{r})", b.half_up(sum(f.usd for f in hits(cause))), USD)
-        put(ws, f"D{r}", f"=-SUMIFS({B('Q')},{B('O')},A{r})", -sum(f.m3 for f in hits(cause)) + 0.0, VOLUME)
+        put(ws, f"B{r}", f"=COUNTIF({B('Q')},A{r})", len(hits(cause)))
+        put(ws, f"C{r}", f"=SUMIFS({B('S')},{B('Q')},A{r})", b.half_up(sum(f.usd for f in hits(cause))), USD)
+        put(ws, f"D{r}", f"=-SUMIFS({B('T')},{B('Q')},A{r})", -sum(f.m3 for f in hits(cause)) + 0.0, VOLUME)
         r += 1
     for charge, cause in b.MISSING.items():
         ws.cell(r, 1, cause)
@@ -270,11 +289,13 @@ def build() -> tuple[Workbook, dict[tuple[str, str], object]]:
         r += 1
     ws.cell(r, 1, "another line is missing")
     put(ws, f"B{r}", f'=COUNTIF({E("M")},"missing")-B{r - 1}-B{r - 2}', len(hits("line is missing")))
+    put(ws, f"C{r}", f'=-SUMIFS({E("I")},{E("M")},"missing")-C{r - 1}-C{r - 2}', b.half_up(sum(f.usd for f in hits("line is missing"))), USD)
+    put(ws, f"D{r}", f'=SUMIFS({E("F")},{E("D")},"LNG credited",{E("M")},"missing")', -sum(f.m3 for f in hits("line is missing")) + 0.0, VOLUME)
     ws.cell(r + 1, 1, "lines on the bills"), ws.cell(r + 2, 1, "of these without a finding")
     put(ws, f"B{r + 1}", f"=COUNTA({B('E')})", len(bills))
-    put(ws, f"B{r + 2}", f"=COUNTIF({B('O')},\"ok\")", len(bills) - sum(id(x) in found for x in bills))
+    put(ws, f"B{r + 2}", f'=COUNTIFS({B("P")},"ok",{B("Q")},"ok")', len(bills) - sum(id(x) in found for x in bills))
     r += 4
-    for i, name in enumerate(["Year-end statement", "billed USD", "should be USD", "still to pay (+) or to get back (-) USD", "of this minimum bill USD", "LNG to give back m3"], 1):
+    for i, name in enumerate(["Year-end statement", "billed USD", "should be USD", "still to pay (+) or to get back (-) USD", "minimum bill inside 'should be' USD", "LNG to give back m3"], 1):
         c = ws.cell(r, i, name)
         c.font, c.fill, c.alignment = Font(bold=True), HEAD, Alignment(wrap_text=True, vertical="top")
     for r, (who, x) in enumerate(b.settle(bills, right).items(), r + 1):
@@ -282,7 +303,7 @@ def build() -> tuple[Workbook, dict[tuple[str, str], object]]:
         put(ws, f"B{r}", f"=SUMIFS({B('I')},{B('B')},A{r})", x["billed_usd"], USD)
         put(ws, f"C{r}", f"=SUMIFS({E('I')},{E('B')},A{r})", x["should_be_usd"], USD)
         put(ws, f"D{r}", f"=ROUND(C{r}-B{r},2)", x["to_settle_usd"], USD)
-        put(ws, f"E{r}", f'=SUMIFS({E("I")},{E("B")},A{r},{E("D")},"minimum bill")', x["of_this_minimum_bill_usd"], USD)
+        put(ws, f"E{r}", f'=SUMIFS({E("I")},{E("B")},A{r},{E("D")},"minimum bill")', x["minimum_bill_inside_should_be_usd"], USD)
         put(ws, f"F{r}", f'=SUMIFS({E("F")},{E("B")},A{r},{E("D")},"LNG credited")-SUMIFS({B("F")},{B("B")},A{r},{B("D")},"LNG credited")', x["lng_to_give_back_m3"], VOLUME)
     r += 2
     for i, name in enumerate(["Credit exposure", "security held USD", "highest exposure USD", "least headroom USD", "month ends short", "month ends with an action"], 1):
@@ -299,11 +320,11 @@ def build() -> tuple[Workbook, dict[tuple[str, str], object]]:
         put(ws, f"F{r}", f'=COUNTIFS({C("A")},A{r},{C("M")},"<>none")', sum(x.action != "none" for x in mine))
     ws.column_dimensions["E"].width, ws.column_dimensions["F"].width = 20, 22
 
-    red = lambda name, cells, rule: wb[name].conditional_formatting.add(cells, FormulaRule(formula=[rule], fill=RED))
-    red("Bills", f"B{FIRST}:Q{bill_end}", f'$O{FIRST}<>"ok"'), red("Expected", f"B{FIRST}:M{end}", f'$M{FIRST}="missing"')
+    red = lambda name, cells, rule: wb[name].conditional_formatting.add(cells, FormulaRule(formula=[rule], fill=BAD))
+    red("Bills", f"B{FIRST}:T{bill_end}", f'OR($P{FIRST}<>"ok",$Q{FIRST}<>"ok")'), red("Expected", f"B{FIRST}:M{end}", f'$M{FIRST}="missing"')
     red("Credit", f"J{FIRST}:L{FIRST + len(rows) - 1}", f'OR(J{FIRST}="OVERDUE",J{FIRST}="SHORT",J{FIRST}="LATE",J{FIRST}="EXPIRED")')
     red("Security", f"F{FIRST}:F{FIRST + 3}", f'F{FIRST}="NO"'), red("Stock", f"H{FIRST}:H{FIRST + 47}", f"ABS(H{FIRST})>0.0005")
-    wb["Bills"].auto_filter.ref, wb["Credit"].auto_filter.ref = f"A3:R{bill_end}", f"A3:M{FIRST + len(rows) - 1}"
+    wb["Bills"].auto_filter.ref, wb["Credit"].auto_filter.ref = f"A3:W{bill_end}", f"A3:M{FIRST + len(rows) - 1}"
     wb.properties.creator, wb.properties.created, wb.properties.modified = "lngadp", STAMP, STAMP
     return wb, want
 

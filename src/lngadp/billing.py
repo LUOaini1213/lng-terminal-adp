@@ -113,12 +113,11 @@ def should_be(by: str = "completed") -> list[Line]:
         m3 = case.p["cargo_m3"]
         q, (r, old) = energy(t, m3, t["plan_heat"]), rates(t, "reload", booked.month)
         out.append(Line(b["customer"], booked.month, "reload", b["booking"], q, "MMBtu", r, half_up(q * r), m3, old, f"booking {b['booking']} of {booked}"))
-        if b["cancelled"]:
-            off = date.fromisoformat(b["cancelled"])
-            notice = (date.fromisoformat(b["slot"]) - off).days
-            if notice >= t["cancel_days"]:
-                out.append(Line(b["customer"], off.month, "reload credit", b["booking"], -q, "MMBtu", r, half_up(-q * r), -m3, old,
-                                f"booking {b['booking']}: cancelled {off}, {notice} days before the slot"))
+        off = date.fromisoformat(b["cancelled"]) if b["cancelled"] else None
+        notice = (date.fromisoformat(b["slot"]) - off).days if off else 0
+        due = off is not None and notice >= t["cancel_days"]  # every booking has a credit line; month 0 and nothing in it if no credit is due
+        out.append(Line(b["customer"], off.month if due else 0, "reload credit", b["booking"], -q if due else 0.0, "MMBtu", r, half_up(-q * r) if due else 0.0,
+                        -m3 if due else 0.0, old, f"booking {b['booking']}: " + (f"cancelled {off}, {notice} days before the slot" if off else "not cancelled")))
     for c in case.customers:
         year = c.ships * ship_energy
         for m in range(1, 13):
@@ -138,39 +137,53 @@ def read_bills(rows: list[dict] | None = None) -> list[Line]:
 
 
 def cause_of(billed: Line, right: Line, t: dict[str, float]) -> str:
-    """The first explanation that reproduces what is on the bill. Empty if the line is right."""
-    same_q, same_usd = abs(billed.quantity - right.quantity) < 0.0005, abs(billed.amount - right.amount) < 0.005
-    if billed.month != right.month:
-        return "wrong month"
-    if same_q and same_usd:
+    """The first explanation that reproduces quantity, unit, rate and amount as printed. Empty if the line is right. The month is judged apart."""
+    q = right.quantity
+
+    def shows(quantity: float, rate: float) -> bool:
+        return (abs(billed.quantity - quantity) < 0.0005 and billed.unit == right.unit and abs(billed.rate - rate) < 0.0000005
+                and abs(billed.amount - half_up(quantity * rate)) < 0.005)
+    if shows(q, right.rate):
         return ""
-    if right.unit == "MMBtu" and right.m3 and abs(billed.quantity - right.m3) < 0.0005:
+    if right.unit == "MMBtu" and right.m3 and shows(right.m3, right.rate):
         return "cubic metres billed as MMBtu"
-    if right.charge == "LNG credited" and abs(billed.quantity - half_up(right.quantity * (1 - t["retainage"]), 3)) < 0.0005:
+    if right.charge == "LNG credited" and shows(half_up(q * (1 - t["retainage"]), 3), right.rate):
         return "retainage taken twice"
-    if same_q and right.old_rate != right.rate and abs(billed.amount - half_up(right.quantity * right.old_rate)) < 0.005:
+    if right.old_rate and right.old_rate != right.rate and shows(q, right.old_rate):
         return "old tariff"
-    if right.unit == "MMBtu" and billed.quantity == half_up(right.quantity / 1000, 0) * 1000:
+    if right.unit == "MMBtu" and shows(half_up(q / 1000, 0) * 1000, right.rate):
         return "rounded to 1,000"
+    if abs(billed.quantity - q) < 0.0005 and abs(billed.amount - right.amount) < 0.005:
+        return "wrong rate or unit shown"
     return "not explained"
 
 
 def check(bills: list[Line], right: list[Line] | None = None, t: dict[str, float] | None = None) -> list[Finding]:
+    """A line can have two findings: wrong month, and something else. Of several lines for one record, the best match counts and the others are extra."""
     right, t = should_be() if right is None else right, t or tariff()
-    want, seen, out = {x.key: x for x in right}, set(), []
-    for b in bills:
+    want, cause, best, out = {x.key: x for x in right if x.month}, {}, {}, []
+    in_kind = lambda x: x.quantity if x.charge == "LNG credited" else 0.0
+    for i, b in enumerate(bills):
         r = want.get(b.key)
-        if r is None or r.customer != b.customer:
-            out.append(Finding("no record for this line", b, b.amount, 0.0, "none"))
-        elif b.key in seen:
-            out.append(Finding("billed twice", b, b.amount, 0.0, r.record))
-        elif cause := cause_of(b, r, t):
-            in_kind = half_up(b.quantity - r.quantity, 3) if r.charge == "LNG credited" else 0.0
-            out.append(Finding(cause, b, b.amount if cause == "wrong month" else half_up(b.amount - r.amount), in_kind, r.record))
-        seen.add(b.key)
+        if r and r.customer == b.customer:
+            cause[i] = cause_of(b, r, t)
+            rank = 2 if b.month != r.month else 1 if cause[i] else 0
+            best[b.key] = min(best.get(b.key, (rank, i)), (rank, i))
+    for i, b in enumerate(bills):
+        if i not in cause:
+            out.append(Finding("no record for this line", b, b.amount, in_kind(b), "none"))
+            continue
+        r = want[b.key]
+        if best[b.key][1] != i:
+            out.append(Finding("billed twice", b, b.amount, in_kind(b), r.record))
+            continue
+        if b.month != r.month:
+            out.append(Finding("wrong month", b, b.amount, 0.0, r.record))
+        if cause[i]:
+            out.append(Finding(cause[i], b, half_up(b.amount - r.amount), half_up(in_kind(b) - in_kind(r), 3), r.record))
     for r in right:
-        if r.key not in seen and (r.amount or r.quantity):
-            out.append(Finding(MISSING.get(r.charge, "line is missing"), r, -r.amount, 0.0, r.record))
+        if r.key not in best and r.quantity:
+            out.append(Finding(MISSING.get(r.charge, "line is missing"), r, 0.0 - r.amount, 0.0 - in_kind(r), r.record))
     return out
 
 
@@ -191,7 +204,7 @@ def settle(bills: list[Line], right: list[Line]) -> dict[str, dict[str, float]]:
         credited = lambda lines: sum(x.quantity for x in lines if x.charge == "LNG credited")
         a, b = sum(x.amount for x in mine), sum(x.amount for x in due)
         out[who] = {"billed_usd": half_up(a), "should_be_usd": half_up(b), "to_settle_usd": half_up(b - a),
-                    "of_this_minimum_bill_usd": sum(x.amount for x in due if x.charge == "minimum bill"),
+                    "minimum_bill_inside_should_be_usd": sum(x.amount for x in due if x.charge == "minimum bill"),
                     "lng_to_give_back_m3": half_up(credited(due) - credited(mine), 3)}
     return out
 
@@ -205,7 +218,7 @@ def simple_methods(bills: list[Line], right: list[Line]) -> dict:
     inside = {f.line.key for f in check(bills, right) if (f.line.customer, f.line.month) in off}
     by_berthing = check(bills, should_be("berthed"))
     return {"totals_1_percent": {"bills": len(each), "questioned": len(off), "mistakes_in_them": len(inside & key)},
-            "by_berthing_day": {"mistakes_found": len({f.line.key for f in by_berthing} & key), "right_lines_questioned": sum(f.line.key not in key for f in by_berthing)}}
+            "by_berthing_day": {"mistakes_found": len({f.line.key for f in by_berthing} & key), "right_lines_questioned": len({f.line.key for f in by_berthing} - key)}}
 
 
 def stock_account(bills: list[Line], right: list[Line]) -> dict[str, list[dict[str, float]]]:

@@ -1,6 +1,7 @@
 """The bill check and the credit exposure: worked by hand, against a second calculation, and with mistakes planted in the bills."""
 from dataclasses import replace
 from datetime import date, timedelta
+from random import Random
 
 import make_bills as made
 import pytest
@@ -12,7 +13,8 @@ from lngadp.model import ROOT, make_case
 
 T, RIGHT, BILLS = b.tariff(), b.should_be(), b.read_bills()
 LINE = {x.key: x for x in RIGHT}
-SINGLE_MISTAKES = 1299  # quoted in the README
+SINGLE_MISTAKES, SMALL_MISTAKES = 1299, 1872  # quoted in the README
+findings = lambda bills: [(f.cause, f.line.key, f.usd) for f in b.check(bills, RIGHT, T)]
 as_lines = lambda rows: b.read_bills([{k: str(v) for k, v in x.items()} for x in rows])
 
 
@@ -80,6 +82,56 @@ def test_each_kind_of_mistake_on_every_line_it_can_change():
     assert tried == SINGLE_MISTAKES
 
 
+def test_rate_unit_and_one_cent_are_checked_on_every_line():
+    good, tried = as_lines(made.right_bills()), 0
+    for i, x in enumerate(good):
+        ten = replace(x, rate=x.rate * 10 if x.rate else 1.0)  # 0.80 printed for 0.08, amount right
+        other = replace(x, unit="m3" if x.unit != "m3" else "MMBtu")
+        for y, cause, usd in ((ten, "wrong rate or unit shown", 0), (other, "wrong rate or unit shown", 0),
+                              (replace(x, amount=x.amount + 0.01), "not explained", 0.01), (replace(x, amount=x.amount - 0.01), "not explained", -0.01)):
+            assert findings(good[:i] + [y] + good[i + 1 :]) == [(cause, x.key, usd)]
+            tried += 1
+    assert tried == SMALL_MISTAKES
+
+
+def test_a_wrong_month_does_not_hide_a_second_mistake():
+    lines, tried = made.right_bills(), 0
+    good = as_lines(lines)
+    for i, line in enumerate(lines):
+        for kind in ("cubic metres billed as MMBtu", "retainage taken twice", "old tariff", "rounded to 1,000"):
+            wrong = made.plant(kind, line)
+            if wrong and line["month"] < 13:
+                y = as_lines([{**wrong[0], "month": line["month"] % 12 + 1}])[0]
+                assert findings(good[:i] + [y] + good[i + 1 :]) == [("wrong month", y.key, y.amount), (kind, y.key, b.half_up(y.amount - good[i].amount))]
+                tried += 1
+    assert tried > 300
+
+
+def test_a_line_billed_twice_is_reported_once_wherever_the_extra_one_stands():
+    good = as_lines(made.right_bills())
+    for i, x in enumerate(good):
+        for month in {x.month - 1, x.month, x.month + 1} & set(range(1, 14)):
+            extra = replace(x, month=month)
+            assert findings([extra] + good) == [("billed twice", x.key, x.amount)] == findings(good + [extra])
+
+
+def test_findings_add_up_to_the_settlement_whatever_is_wrong():
+    lines = made.right_bills()
+    for seed in range(40):
+        dice, bills = Random(seed), []
+        for line in lines:
+            kind = dice.choice([*made.KINDS, "customer", "reference", "cent"]) if dice.random() < 0.2 else None
+            x = {"customer": [{**line, "customer": "Birch" if line["customer"] != "Birch" else "Cedar"}], "reference": [{**line, "reference": "Z9"}],
+                 "cent": [{**line, "amount": line["amount"] + made.CENT}]}.get(kind) or (made.plant(kind, line) if kind else None)
+            bills += [line] if x is None else x
+        bills = as_lines(bills)
+        found, year = b.check(bills, RIGHT, T), b.settle(bills, RIGHT)
+        for who, x in year.items():
+            mine = [f for f in found if f.line.customer == who and f.cause != "wrong month"]
+            assert x["to_settle_usd"] == pytest.approx(-sum(f.usd for f in mine), abs=0.001)
+            assert x["lng_to_give_back_m3"] == pytest.approx(-sum(f.m3 for f in mine), abs=0.0005)
+
+
 def test_what_the_list_of_causes_does_not_cover_is_still_questioned():
     i = next(i for i, x in enumerate(BILLS) if x.key == ("berth", "A02"))
     odd = [replace(BILLS[i], amount=12500.0), replace(BILLS[i], reference="A99"), replace(BILLS[i], customer="Birch")]
@@ -87,7 +139,7 @@ def test_what_the_list_of_causes_does_not_cover_is_still_questioned():
     new = [[(f.cause, f.usd) for f in b.check(BILLS[:i] + [x] + BILLS[i + 1 :], RIGHT, T) if (f.cause, f.line.key) not in before] for x in odd]
     assert new[0] == [("not explained", 500.0)]
     assert new[1] == [("no record for this line", 12000.0), ("line is missing", -12000.0)]
-    assert new[2][0] == ("no record for this line", 12000.0)
+    assert new[2] == [("no record for this line", 12000.0), ("line is missing", -12000.0)]  # one customer pays for the other
 
 
 def test_a_reload_slot_is_credited_only_with_21_days_of_notice(monkeypatch):
@@ -95,7 +147,7 @@ def test_a_reload_slot_is_credited_only_with_21_days_of_notice(monkeypatch):
 
     def cancelled(day):
         monkeypatch.setattr(b, "table", lambda n: [{**x, "cancelled": day if x["booking"] == "SR2" else x["cancelled"]} for x in real(n)] if n == "bookings" else real(n))
-        return [x.amount for x in b.should_be() if x.charge == "reload credit"]
+        return [x.amount for x in b.should_be() if x.charge == "reload credit" and x.month]
     assert cancelled("2027-09-16") == [-775899.14]  # 21 days before 7 October
     assert cancelled("2027-09-17") == []
 
@@ -113,7 +165,7 @@ def test_the_year_adds_up():
         assert x["to_settle_usd"] == pytest.approx(-off, abs=0.005)
         energy = sum(y.quantity for y in RIGHT if y.customer == who and y.charge in ("throughput", "minimum bill"))
         assert energy >= next(k.ships for k in make_case().customers if k.name == who) * 3865890  # nobody pays for less than the contract
-    assert [who for who, x in year.items() if x["of_this_minimum_bill_usd"] == 0] == ["Birch"]
+    assert [who for who, x in year.items() if x["minimum_bill_inside_should_be_usd"] == 0] == ["Birch"]
     assert year["Birch"]["lng_to_give_back_m3"] == 3160
 
 
