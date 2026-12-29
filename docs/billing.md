@@ -19,14 +19,17 @@ The terminal, its customers, the bills, the prices and the payments are **fictio
 | Charge | How it is worked out | Public source |
 |---|---|---|
 | Reservation | tariff × days in the month × daily entitlement | [R] 5.2 |
-| Throughput | tariff × energy unloaded, one line per ship | [G] Annex 1, items 2 and 3(b) |
-| Minimum bill for the year | the contract quantity is paid for whether used or not; what is missing on 31 December is charged at the rate then in force | [T] 3.1(a) and 3.1(c); [G] Annex 1, item 2 |
+| Throughput | tariff × energy unloaded, one line per ship | [G] Annex 1, item 3, simplified: [G] charges the higher of scheduled and unloaded energy for each ship; here only the unloaded energy counts, and the minimum bill covers the rest |
+| Minimum bill for the year | the contract quantity is paid for whether used or not; what is missing on 31 December is charged at the rate then in force | [T] 3.1(a) and 3.1(c) for the year; [G] Annex 1, item 2 for each slot. Charging the missing part once, on 31 December, is an assumption |
 | Berth charge | fixed amount for each ship call | [G] Annex 1, item 7 |
 | Port dues | port's fee per cubic metre × volume, passed on at cost | [G] 2.2 |
-| Independent surveyor | the surveyor's invoice, passed on at cost | [T] Annex I, 3(c) |
+| Independent surveyor | the surveyor's invoice, passed on at cost | [T] Annex I, 3(c): the customer bears it directly. Passing it through the terminal's bill is an assumption |
 | Store-and-reload | tariff × energy booked, charged in the month of booking | [G] Annex 1, item 4 for a charge per unit of energy; charging at booking is an assumption |
 | Credit for a cancelled reload slot | full credit if cancelled at least 21 days before the slot | [I] 4.2.6 for the 21 days; the credit is an assumption |
 | Retainage, in kind | 2 % of the LNG received; the rest is credited to the customer's stock | [T] 4.2 |
+
+No single document here has both a reservation and a throughput charge: [T] and [R] charge for reserved capacity, [G] for
+each cargo. Putting the two together is an assumption.
 
 ## Rules for quantity, month and rate
 
@@ -34,13 +37,13 @@ The terminal, its customers, the bills, the prices and the payments are **fictio
 |---|---|---|
 | Energy of a cargo | cubic metres × MJ per cubic metre ÷ 1055.12, rounded to the nearest 10 MMBtu | [T] Annex I, 12 and 12.4 |
 | Heat value for planning | 25,300 MJ per cubic metre | [R] Schedule 14, item 3 |
-| Month of a cargo | the day unloading is **completed**, not the day the ship berths | [G] Annex 1, item 12 |
+| Month of a cargo | the day unloading is **completed**, not the day the ship berths | assumption. [G] Annex 1, item 12 only counts the 14 days to pay from that day |
 | New tariff | 2.4 % more from 1 July, rounded to 4 decimals; the rate on the day of completion counts | [T] 4.1(a)(ii) and [R] 5.4 for the idea; date and size are assumptions |
 | Money | each line is rounded to the cent | assumption |
 | Bill date | the 5th of the next month | [T] 11.1 says between the 1st and the 10th |
-| Due date | 30 days after the bill date | [R] 17.2 |
-| Disputed bill | is paid first and corrected by a note afterwards | [T] 11.7; [R] 17.3 and 17.5 |
-| Year-end settlement | one statement for each customer | [T] 11.3 and 11.8; [R] 17.4 |
+| Due date | 30 days after the bill date | [R] 17.2 counts from the day the bill is received; receipt on the bill date is an assumption |
+| Disputed bill | is paid first and corrected by a note afterwards | [R] 17.3 and 17.5; [T] 11.7, except for an obvious error in computation: then the right amount is paid at once |
+| Year-end settlement | one statement for each customer | assumption. [T] 11.8 and [R] 17.4 settle once, at the end of the contract term; [T] 11.3 corrects errors found within 90 days of a statement and allows a yearly audit |
 
 The plan's 158,000 m³ per ship is the volume *after* retainage. The ship therefore delivers 158,000 ÷ 0.98 =
 161,224.490 m³. One MMBtu is a million British thermal units, the usual unit of energy in gas contracts.
@@ -108,6 +111,19 @@ off; (b) check every line, but by the day the ship berths. Reported: what each f
 
 What this cannot show: how often real bills are wrong, or that mistakes of a kind not listed here would be explained. Such
 a line is still questioned, with the cause "not explained".
+
+## Changed after a review
+
+A separate recalculation confirmed all figures. These points were changed afterwards; no reported figure moved.
+
+- The check compared only quantity and amount. A wrong rate or unit next to a right amount passed. Now all four printed
+  values and the month must match.
+- A wrong month hid a second mistake in the same line. Now both are reported.
+- An extra line in an earlier bill was reported as wrong month and the right line as billed twice. Now the line that fits
+  the record best counts, and only the extra one is reported.
+- A line billed to the wrong customer is also reported as missing for the right one.
+- Every booking has a credit line, so entering a cancellation in the workbook changes the result.
+- The sources above now say where a clause covers less than the rule used here.
 
 ## Left out on purpose
 

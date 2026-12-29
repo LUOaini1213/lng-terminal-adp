@@ -123,9 +123,14 @@ bill, Cedar gets back USD 482,520.30, and Birch gets back 3,160 m³ of LNG that 
 | Cedar | cash deposit, 4.50 | 4.84 on 31 August | 31 August: ask for more within 14 days |
 | Dogwood | letter of credit, 3.50 | 4.32 on 31 July | 31 July: notice for the unpaid May bill, and ask for more |
 
+**The largest gap is Birch.** Its letter of credit runs out on 30 September and no new one is on file, so the
+USD 5.84 million it owes on 31 October has no cover at all. Cedar is short by 0.34 million on 31 August, Dogwood by up to
+0.82 million from 31 July to 30 September.
+
 **What is assumed:** all prices, bills, payments and securities are made up. The kinds of charges and the deadlines follow
-public terminal documents, clause by clause with links in [docs/billing.md](docs/billing.md). The same author made the
-bills and the check, so this shows that the check does what it says, not how often real bills are wrong.
+public terminal documents, clause by clause with links in [docs/billing.md](docs/billing.md); where a clause says less or
+something else, the table there says so. The same author made the bills and the check, so this shows that the check does
+what it says, not how often real bills are wrong.
 
 ## How it works
 
@@ -150,9 +155,11 @@ All inputs are in [data/assumptions.csv](data/assumptions.csv), each with its so
 - The board: one change of date by keyboard alone and one by touch at 375 pixels are tested in a browser. Lighthouse
   gives 100 for accessibility and 99 for performance (phone setting, page served from the same computer).
 - Bills: a second script, which shares no code with the check, works out the same 468 right lines. Each kind of mistake was
-  also planted alone on every line it can change: 1,299 single mistakes, all found with the right cause. After
-  recalculation in WPS Spreadsheets, all 9,663 formula cells of the bill workbook show the value of the Python module.
-  24 mistakes in the bill check and the credit table themselves were planted too; the tests notice every one.
+  also planted alone on every line it can change: 1,299 single mistakes, all found with the right cause. Another
+  1,872 small ones are questioned too: a wrong rate or unit next to a right amount, and one cent too much or too little.
+- After recalculation in WPS Spreadsheets, all 12,487 formula cells of the bill workbook show the value of the Python
+  module. They still do after 45 yellow cells were changed in a copy, among them bills, bookings and expiry dates.
+- 30 mistakes in the bill check and the credit table themselves were planted too; the tests notice every one.
 - The solver may run out of time on a slow computer. That is now an error; it used to be read as
   "not possible" or "no plan".
 
@@ -174,11 +181,12 @@ python -m pytest -q               # tests, about a minute
 python -m lngadp check            # re-check every stored plan and figure
 python -m lngadp                  # recompute the study, about 80 seconds; a busy computer may stop with an error
 python tools/mutation_check.py    # plant 20 mistakes, about 2 minutes
-python tools/mutation_check_billing.py        # plant 24 mistakes in the bill check, about a minute
+python tools/mutation_check_billing.py        # plant 30 mistakes in the bill check, about two minutes
 
 python tools/make_bills.py        # make the records and the bills again, with the eight mistakes
 python -m lngadp bills            # check them; writes results/billing.json
 python -m lngadp.billing_book     # write the bill workbook; then tools/recalculate.ps1, then the same command with "clean"
+python tools/changed_copy.py      # the same for the copy with changed cells
 
 python tools/build_web_data.py    # all answers for the board; took 74 minutes on a busy laptop, can be stopped
 cd web && npm ci && npm run dev   # the board on this computer (Node 24)
