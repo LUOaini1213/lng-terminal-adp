@@ -201,13 +201,13 @@ def remove_names(path=PATH) -> None:
             z.writestr(info.filename, data)
 
 
-def compare(shown, want) -> list[str]:
+def compare(shown, want, within: float = 0.5) -> list[str]:
     """Cells whose stored value differs from the expected one. `shown` is a workbook opened with data_only=True."""
     wrong = []
     for (sheet, cell), x in want.items():
         got = shown[sheet][cell].value
         if isinstance(x, (int, float, np.integer, np.floating)) and not isinstance(x, bool):
-            ok = isinstance(got, (int, float)) and abs(got - float(x)) <= 0.5 + 1e-9 * abs(float(x)) if isinstance(x, (float, np.floating)) else got == x
+            ok = isinstance(got, (int, float)) and abs(got - float(x)) <= within + 1e-9 * abs(float(x)) if isinstance(x, (float, np.floating)) else got == x
         else:
             ok = got == x
         if not ok:
