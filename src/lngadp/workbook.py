@@ -23,7 +23,8 @@ from .study import OUT
 
 PATH = ROOT / "results" / "plan.xlsx"
 FIRST, INPUT = 4, PatternFill("solid", fgColor="FFF2CC")
-HEAD, BAD = PatternFill("solid", fgColor="D9E2F3"), PatternFill("solid", fgColor="F8CBAD")
+HEAD = PatternFill("solid", fgColor="D9E2F3")
+BAD = PatternFill("solid", fgColor="F8CBAD", bgColor="F8CBAD")  # a conditional format shows the background colour
 D0 = dt.date(2027, 1, 1)
 STAMP = dt.datetime(2027, 1, 1)
 
