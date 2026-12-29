@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,9 +32,10 @@ MUTANTS = [
     ("borrowing limit ignored", C, 'x in _limits(case, "borrowing limit"', 'x in 0 * _limits(case, "borrowing limit"'),
     ("one rule missing from the list", C, "HARD = (tank_top, tank_bottom, berth,", "HARD = (tank_top, tank_bottom,"),
 ]
+TESTS = ("tests/test_rules.py", "tests/test_plans.py")
 
 
-def run(job) -> tuple[str, int]:
+def run(job, tests=TESTS) -> tuple[str, int]:
     folder, what, name, old, new = job
     shutil.copytree(ROOT, folder, ignore=shutil.ignore_patterns(".venv", ".git", "__pycache__", "node_modules", "dist", "build", "*.egg-info"))
     if name:
@@ -41,23 +43,23 @@ def run(job) -> tuple[str, int]:
         if code.count(old) != 1:
             raise SystemExit(f"cannot plant {what!r}: pattern found {code.count(old)} times")
         (folder / name).write_text(code.replace(old, new), encoding="utf-8", newline="\n")
-    done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "tests/test_rules.py", "tests/test_plans.py"],
+    done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", *tests],
                           cwd=folder, capture_output=True, text=True, encoding="utf-8", errors="replace",
                           env={**os.environ, "PYTHONPATH": str(folder / "src")})
     return what, done.returncode
 
 
-def main() -> None:
+def main(mutants=MUTANTS, tests=TESTS) -> None:
     with tempfile.TemporaryDirectory() as t, ThreadPoolExecutor(max_workers=3) as pool:
-        jobs = [(Path(t) / "control", "control", None, None, None)] + [(Path(t) / str(i), *m) for i, m in enumerate(MUTANTS)]
-        results = list(pool.map(run, jobs))
+        jobs = [(Path(t) / "control", "control", None, None, None)] + [(Path(t) / str(i), *m) for i, m in enumerate(mutants)]
+        results = list(pool.map(partial(run, tests=tests), jobs))
     if results[0][1] != 0:
         raise SystemExit("the unchanged copy does not pass its own tests, so nothing below would mean anything")
     # exit code 1 means tests ran and failed; any other code is not evidence that the mistake was noticed
     missed = [f"{what} (exit {code})" for what, code in results[1:] if code != 1]
     if missed:
         raise SystemExit("not noticed:\n  " + "\n  ".join(missed))
-    print(f"unchanged copy passes; all {len(MUTANTS)} planted mistakes were noticed")
+    print(f"unchanged copy passes; all {len(mutants)} planted mistakes were noticed")
 
 
 if __name__ == "__main__":

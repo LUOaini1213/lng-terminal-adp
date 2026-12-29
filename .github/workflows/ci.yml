@@ -24,6 +24,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e ".[dev]"
       - run: python tools/mutation_check.py
+      - run: python tools/mutation_check_billing.py
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
