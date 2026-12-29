@@ -1,0 +1,468 @@
+customer,month,charge,reference,quantity,unit,rate,amount
+Alder,1,throughput,A01,3871090,MMBtu,0.08,309687.20
+Alder,1,LNG credited,A01,158000.000,m3,0,0.00
+Alder,1,berth,A01,1,call,12000,12000.00
+Alder,1,port dues,A01,161224.490,m3,0.10,16122.45
+Alder,1,throughput,A02,3862070,MMBtu,0.08,308965.60
+Alder,1,LNG credited,A02,158000.000,m3,0,0.00
+Alder,1,berth,A02,1,call,12000,12000.00
+Alder,1,port dues,A02,161224.490,m3,0.10,16122.45
+Alder,1,throughput,A03,3828610,MMBtu,0.08,306288.80
+Alder,1,LNG credited,A03,158000.000,m3,0,0.00
+Alder,1,berth,A03,1,call,12000,12000.00
+Alder,1,port dues,A03,161224.490,m3,0.10,16122.45
+Alder,1,surveyor,SV001,1,invoice,4500.00,4500.00
+Alder,1,surveyor,SV002,1,invoice,4500.00,4500.00
+Alder,1,surveyor,SV003,1,invoice,4500.00,4500.00
+Alder,1,reservation,2027-01 Alder,9193400,MMBtu,0.28,2574152.00
+Birch,1,throughput,B01,3923800,MMBtu,0.08,313904.00
+Birch,1,LNG credited,B01,158000.000,m3,0,0.00
+Birch,1,berth,B01,1,call,12000,12000.00
+Birch,1,port dues,B01,161224.490,m3,0.10,16122.45
+Birch,1,throughput,B02,3933740,MMBtu,0.08,314699.20
+Birch,1,LNG credited,B02,158000.000,m3,0,0.00
+Birch,1,berth,B02,1,call,12000,12000.00
+Birch,1,port dues,B02,161224.490,m3,0.10,16122.45
+Birch,1,surveyor,SV029,1,invoice,4500.00,4500.00
+Birch,1,surveyor,SV030,1,invoice,4500.00,4500.00
+Birch,1,reservation,2027-01 Birch,7880060,MMBtu,0.28,2206416.80
+Cedar,1,throughput,C01,3816380,MMBtu,0.08,305310.40
+Cedar,1,LNG credited,C01,158000.000,m3,0,0.00
+Cedar,1,berth,C01,1,call,12000,12000.00
+Cedar,1,port dues,C01,161224.490,m3,0.10,16122.45
+Cedar,1,surveyor,SV053,1,invoice,4500.00,4500.00
+Cedar,1,reservation,2027-01 Cedar,5253370,MMBtu,0.28,1470943.60
+Dogwood,1,throughput,D01,3876430,MMBtu,0.08,310114.40
+Dogwood,1,LNG credited,D01,158000.000,m3,0,0.00
+Dogwood,1,berth,D01,1,call,12000,12000.00
+Dogwood,1,port dues,D01,161224.490,m3,0.10,16122.45
+Dogwood,1,surveyor,SV070,1,invoice,4500.00,4500.00
+Dogwood,1,reservation,2027-01 Dogwood,3940030,MMBtu,0.28,1103208.40
+Alder,2,throughput,A04,3766110,MMBtu,0.08,301288.80
+Alder,2,LNG credited,A04,158000.000,m3,0,0.00
+Alder,2,berth,A04,1,call,12000,12000.00
+Alder,2,port dues,A04,161224.490,m3,0.10,16122.45
+Alder,2,surveyor,SV004,1,invoice,4500.00,4500.00
+Alder,2,reservation,2027-02 Alder,8303720,MMBtu,0.28,2325041.60
+Birch,2,throughput,B03,3927470,MMBtu,0.08,314197.60
+Birch,2,LNG credited,B03,158000.000,m3,0,0.00
+Birch,2,berth,B03,1,call,12000,12000.00
+Birch,2,port dues,B03,161224.490,m3,0.10,16122.45
+Birch,2,throughput,B04,3876130,MMBtu,0.08,310090.40
+Birch,2,LNG credited,B04,158000.000,m3,0,0.00
+Birch,2,berth,B04,1,call,12000,12000.00
+Birch,2,port dues,B04,161224.490,m3,0.10,16122.45
+Birch,2,surveyor,SV031,1,invoice,4500.00,4500.00
+Birch,2,surveyor,SV032,1,invoice,4500.00,4500.00
+Birch,2,reservation,2027-02 Birch,7117470,MMBtu,0.28,1992891.60
+Cedar,2,throughput,C02,3839460,MMBtu,0.08,307156.80
+Cedar,2,LNG credited,C02,158000.000,m3,0,0.00
+Cedar,2,berth,C02,1,call,12000,12000.00
+Cedar,2,port dues,C02,161224.490,m3,0.10,16122.45
+Cedar,2,throughput,C03,3833650,MMBtu,0.08,306692.00
+Cedar,2,LNG credited,C03,158000.000,m3,0,0.00
+Cedar,2,berth,C03,1,call,12000,12000.00
+Cedar,2,port dues,C03,161224.490,m3,0.10,16122.45
+Cedar,2,surveyor,SV054,1,invoice,4500.00,4500.00
+Cedar,2,surveyor,SV055,1,invoice,4500.00,4500.00
+Cedar,2,surveyor,SV056,1,invoice,1800.00,1800.00
+Cedar,2,reservation,2027-02 Cedar,4744980,MMBtu,0.28,1328594.40
+Dogwood,2,throughput,D02,3847400,MMBtu,0.08,307792.00
+Dogwood,2,LNG credited,D02,158000.000,m3,0,0.00
+Dogwood,2,berth,D02,1,call,12000,12000.00
+Dogwood,2,port dues,D02,161224.490,m3,0.10,16122.45
+Dogwood,2,surveyor,SV071,1,invoice,4500.00,4500.00
+Dogwood,2,reservation,2027-02 Dogwood,3558740,MMBtu,0.28,996447.20
+Alder,3,throughput,A05,3922120,MMBtu,0.08,313769.60
+Alder,3,LNG credited,A05,158000.000,m3,0,0.00
+Alder,3,berth,A05,1,call,12000,12000.00
+Alder,3,port dues,A05,161224.490,m3,0.10,16122.45
+Alder,3,throughput,A06,3843580,MMBtu,0.08,307486.40
+Alder,3,LNG credited,A06,158000.000,m3,0,0.00
+Alder,3,berth,A06,1,call,12000,12000.00
+Alder,3,port dues,A06,161224.490,m3,0.10,16122.45
+Alder,3,throughput,A07,3856880,MMBtu,0.08,308550.40
+Alder,3,LNG credited,A07,158000.000,m3,0,0.00
+Alder,3,berth,A07,1,call,12000,12000.00
+Alder,3,port dues,A07,161224.490,m3,0.10,16122.45
+Alder,3,surveyor,SV005,1,invoice,4500.00,4500.00
+Alder,3,surveyor,SV006,1,invoice,4500.00,4500.00
+Alder,3,surveyor,SV007,1,invoice,4500.00,4500.00
+Alder,3,reservation,2027-03 Alder,9193400,MMBtu,0.28,2574152.00
+Alder,3,throughput,A08,3824940,MMBtu,0.08,305995.20
+Birch,3,throughput,B05,3888510,MMBtu,0.08,311080.80
+Birch,3,LNG credited,B05,158000.000,m3,0,0.00
+Birch,3,berth,B05,1,call,12000,12000.00
+Birch,3,port dues,B05,161224.490,m3,0.10,16122.45
+Birch,3,throughput,B06,3845870,MMBtu,0.08,307669.60
+Birch,3,LNG credited,B06,158000.000,m3,0,0.00
+Birch,3,berth,B06,1,call,12000,12000.00
+Birch,3,port dues,B06,161224.490,m3,0.10,16122.45
+Birch,3,surveyor,SV033,1,invoice,4500.00,4500.00
+Birch,3,surveyor,SV034,1,invoice,4500.00,4500.00
+Birch,3,reservation,2027-03 Birch,7880060,MMBtu,0.28,2206416.80
+Cedar,3,throughput,C04,3827080,MMBtu,0.08,306166.40
+Cedar,3,LNG credited,C04,158000.000,m3,0,0.00
+Cedar,3,berth,C04,1,call,12000,12000.00
+Cedar,3,port dues,C04,161224.490,m3,0.10,16122.45
+Cedar,3,surveyor,SV057,1,invoice,4500.00,4500.00
+Cedar,3,reservation,2027-03 Cedar,5253370,MMBtu,0.28,1470943.60
+Dogwood,3,throughput,D03,3904090,MMBtu,0.08,312327.20
+Dogwood,3,LNG credited,D03,158000.000,m3,0,0.00
+Dogwood,3,berth,D03,1,call,12000,12000.00
+Dogwood,3,port dues,D03,161224.490,m3,0.10,16122.45
+Dogwood,3,surveyor,SV072,1,invoice,4500.00,4500.00
+Dogwood,3,reservation,2027-03 Dogwood,3940030,MMBtu,0.28,1103208.40
+Alder,4,LNG credited,A08,158000.000,m3,0,0.00
+Alder,4,berth,A08,1,call,12000,12000.00
+Alder,4,port dues,A08,161224.490,m3,0.10,16122.45
+Alder,4,throughput,A09,3838850,MMBtu,0.08,307108.00
+Alder,4,LNG credited,A09,158000.000,m3,0,0.00
+Alder,4,berth,A09,1,call,12000,12000.00
+Alder,4,port dues,A09,161224.490,m3,0.10,16122.45
+Alder,4,throughput,A10,3817450,MMBtu,0.08,305396.00
+Alder,4,LNG credited,A10,158000.000,m3,0,0.00
+Alder,4,berth,A10,1,call,12000,12000.00
+Alder,4,port dues,A10,161224.490,m3,0.10,16122.45
+Alder,4,surveyor,SV008,1,invoice,4500.00,4500.00
+Alder,4,surveyor,SV009,1,invoice,4500.00,4500.00
+Alder,4,surveyor,SV010,1,invoice,4500.00,4500.00
+Alder,4,reload,SR1,3788570,MMBtu,0.20,757714.00
+Alder,4,reservation,2027-04 Alder,8896840,MMBtu,0.28,2491115.20
+Birch,4,throughput,B07,3974380,MMBtu,0.08,317950.40
+Birch,4,LNG credited,B07,158000.000,m3,0,0.00
+Birch,4,berth,B07,1,call,12000,12000.00
+Birch,4,port dues,B07,161224.490,m3,0.10,16122.45
+Birch,4,throughput,B08,3851070,MMBtu,0.08,308085.60
+Birch,4,LNG credited,B08,158000.000,m3,0,0.00
+Birch,4,berth,B08,1,call,12000,12000.00
+Birch,4,port dues,B08,161224.490,m3,0.10,16122.45
+Birch,4,throughput,B09,3807370,MMBtu,0.08,304589.60
+Birch,4,LNG credited,B09,154840.000,m3,0,0.00
+Birch,4,berth,B09,1,call,12000,12000.00
+Birch,4,port dues,B09,161224.490,m3,0.10,16122.45
+Birch,4,surveyor,SV035,1,invoice,4500.00,4500.00
+Birch,4,surveyor,SV036,1,invoice,4500.00,4500.00
+Birch,4,surveyor,SV037,1,invoice,4500.00,4500.00
+Birch,4,reservation,2027-04 Birch,7625870,MMBtu,0.28,2135243.60
+Cedar,4,throughput,C05,3806450,MMBtu,0.08,304516.00
+Cedar,4,LNG credited,C05,158000.000,m3,0,0.00
+Cedar,4,berth,C05,1,call,12000,12000.00
+Cedar,4,port dues,C05,161224.490,m3,0.10,16122.45
+Cedar,4,throughput,C06,161224.490,MMBtu,0.08,12897.96
+Cedar,4,LNG credited,C06,158000.000,m3,0,0.00
+Cedar,4,berth,C06,1,call,12000,12000.00
+Cedar,4,port dues,C06,161224.490,m3,0.10,16122.45
+Cedar,4,surveyor,SV058,1,invoice,4500.00,4500.00
+Cedar,4,surveyor,SV059,1,invoice,4500.00,4500.00
+Cedar,4,reservation,2027-04 Cedar,5083910,MMBtu,0.28,1423494.80
+Dogwood,4,throughput,D04,3839300,MMBtu,0.08,307144.00
+Dogwood,4,LNG credited,D04,158000.000,m3,0,0.00
+Dogwood,4,berth,D04,1,call,12000,12000.00
+Dogwood,4,port dues,D04,161224.490,m3,0.10,16122.45
+Dogwood,4,surveyor,SV073,1,invoice,4500.00,4500.00
+Dogwood,4,reservation,2027-04 Dogwood,3812930,MMBtu,0.28,1067620.40
+Alder,5,throughput,A11,3862530,MMBtu,0.08,309002.40
+Alder,5,LNG credited,A11,158000.000,m3,0,0.00
+Alder,5,berth,A11,1,call,12000,12000.00
+Alder,5,port dues,A11,161224.490,m3,0.10,16122.45
+Alder,5,throughput,A12,3870930,MMBtu,0.08,309674.40
+Alder,5,LNG credited,A12,158000.000,m3,0,0.00
+Alder,5,berth,A12,1,call,12000,12000.00
+Alder,5,port dues,A12,161224.490,m3,0.10,16122.45
+Alder,5,throughput,A13,3853970,MMBtu,0.08,308317.60
+Alder,5,LNG credited,A13,158000.000,m3,0,0.00
+Alder,5,berth,A13,1,call,12000,12000.00
+Alder,5,port dues,A13,161224.490,m3,0.10,16122.45
+Alder,5,surveyor,SV011,1,invoice,4500.00,4500.00
+Alder,5,surveyor,SV012,1,invoice,4500.00,4500.00
+Alder,5,surveyor,SV013,1,invoice,4500.00,4500.00
+Alder,5,reservation,2027-05 Alder,9193400,MMBtu,0.28,2574152.00
+Birch,5,throughput,B10,3859470,MMBtu,0.08,308757.60
+Birch,5,LNG credited,B10,158000.000,m3,0,0.00
+Birch,5,berth,B10,1,call,12000,12000.00
+Birch,5,port dues,B10,161224.490,m3,0.10,16122.45
+Birch,5,throughput,B11,3967050,MMBtu,0.08,317364.00
+Birch,5,LNG credited,B11,158000.000,m3,0,0.00
+Birch,5,berth,B11,1,call,12000,12000.00
+Birch,5,port dues,B11,161224.490,m3,0.10,16122.45
+Birch,5,surveyor,SV038,1,invoice,4500.00,4500.00
+Birch,5,surveyor,SV039,1,invoice,4500.00,4500.00
+Birch,5,reservation,2027-05 Birch,7880060,MMBtu,0.28,2206416.80
+Cedar,5,throughput,C07,3756330,MMBtu,0.08,300506.40
+Cedar,5,LNG credited,C07,158000.000,m3,0,0.00
+Cedar,5,berth,C07,1,call,12000,12000.00
+Cedar,5,port dues,C07,161224.490,m3,0.10,16122.45
+Cedar,5,surveyor,SV060,1,invoice,4500.00,4500.00
+Cedar,5,reservation,2027-05 Cedar,5253370,MMBtu,0.28,1470943.60
+Dogwood,5,throughput,D05,3799730,MMBtu,0.08,303978.40
+Dogwood,5,LNG credited,D05,158000.000,m3,0,0.00
+Dogwood,5,berth,D05,1,call,12000,12000.00
+Dogwood,5,port dues,D05,161224.490,m3,0.10,16122.45
+Dogwood,5,surveyor,SV074,1,invoice,4500.00,4500.00
+Dogwood,5,reservation,2027-05 Dogwood,3940030,MMBtu,0.28,1103208.40
+Alder,6,throughput,A14,3893700,MMBtu,0.08,311496.00
+Alder,6,LNG credited,A14,158000.000,m3,0,0.00
+Alder,6,berth,A14,1,call,12000,12000.00
+Alder,6,port dues,A14,161224.490,m3,0.10,16122.45
+Alder,6,throughput,A15,3799580,MMBtu,0.08,303966.40
+Alder,6,LNG credited,A15,158000.000,m3,0,0.00
+Alder,6,berth,A15,1,call,12000,12000.00
+Alder,6,port dues,A15,161224.490,m3,0.10,16122.45
+Alder,6,berth,SR1-in,1,call,12000,12000.00
+Alder,6,port dues,SR1-in,161224.490,m3,0.10,16122.45
+Alder,6,surveyor,SV014,1,invoice,4500.00,4500.00
+Alder,6,surveyor,SV015,1,invoice,4500.00,4500.00
+Alder,6,surveyor,SV082,1,invoice,4500.00,4500.00
+Alder,6,reservation,2027-06 Alder,8896840,MMBtu,0.28,2491115.20
+Birch,6,throughput,B12,3895840,MMBtu,0.08,311667.20
+Birch,6,LNG credited,B12,158000.000,m3,0,0.00
+Birch,6,berth,B12,1,call,12000,12000.00
+Birch,6,port dues,B12,161224.490,m3,0.10,16122.45
+Birch,6,surveyor,SV040,1,invoice,4500.00,4500.00
+Birch,6,reservation,2027-06 Birch,7625870,MMBtu,0.28,2135243.60
+Cedar,6,throughput,C08,3859630,MMBtu,0.08,308770.40
+Cedar,6,LNG credited,C08,158000.000,m3,0,0.00
+Cedar,6,berth,C08,1,call,12000,12000.00
+Cedar,6,port dues,C08,161224.490,m3,0.10,16122.45
+Cedar,6,surveyor,SV061,1,invoice,4500.00,4500.00
+Cedar,6,reservation,2027-06 Cedar,5083910,MMBtu,0.28,1423494.80
+Dogwood,6,throughput,D06,3817610,MMBtu,0.08,305408.80
+Dogwood,6,LNG credited,D06,158000.000,m3,0,0.00
+Dogwood,6,berth,D06,1,call,12000,12000.00
+Dogwood,6,port dues,D06,161224.490,m3,0.10,16122.45
+Dogwood,6,surveyor,SV075,1,invoice,4500.00,4500.00
+Dogwood,6,reservation,2027-06 Dogwood,3812930,MMBtu,0.28,1067620.40
+Alder,7,surveyor,SV015,1,invoice,4500.00,4500.00
+Alder,7,throughput,A16,3908070,MMBtu,0.0819,320070.93
+Alder,7,LNG credited,A16,158000.000,m3,0,0.00
+Alder,7,berth,A16,1,call,12000,12000.00
+Alder,7,port dues,A16,161224.490,m3,0.10,16122.45
+Alder,7,throughput,A17,3819590,MMBtu,0.0819,312824.42
+Alder,7,LNG credited,A17,158000.000,m3,0,0.00
+Alder,7,berth,A17,1,call,12000,12000.00
+Alder,7,port dues,A17,161224.490,m3,0.10,16122.45
+Alder,7,berth,SR1-out,1,call,12000,12000.00
+Alder,7,port dues,SR1-out,158000.000,m3,0.10,15800.00
+Alder,7,surveyor,SV016,1,invoice,4500.00,4500.00
+Alder,7,surveyor,SV017,1,invoice,4500.00,4500.00
+Alder,7,surveyor,SV083,1,invoice,4500.00,4500.00
+Alder,7,reservation,2027-07 Alder,9193400,MMBtu,0.2867,2635747.78
+Birch,7,throughput,B13,3935720,MMBtu,0.0819,322335.47
+Birch,7,LNG credited,B13,158000.000,m3,0,0.00
+Birch,7,berth,B13,1,call,12000,12000.00
+Birch,7,port dues,B13,161224.490,m3,0.10,16122.45
+Birch,7,throughput,B14,3922730,MMBtu,0.0819,321271.59
+Birch,7,LNG credited,B14,158000.000,m3,0,0.00
+Birch,7,berth,B14,1,call,12000,12000.00
+Birch,7,port dues,B14,161224.490,m3,0.10,16122.45
+Birch,7,throughput,B15,3881320,MMBtu,0.0819,317880.11
+Birch,7,LNG credited,B15,158000.000,m3,0,0.00
+Birch,7,berth,B15,1,call,12000,12000.00
+Birch,7,port dues,B15,161224.490,m3,0.10,16122.45
+Birch,7,surveyor,SV041,1,invoice,4500.00,4500.00
+Birch,7,surveyor,SV042,1,invoice,4500.00,4500.00
+Birch,7,surveyor,SV043,1,invoice,4500.00,4500.00
+Birch,7,reservation,2027-07 Birch,7880060,MMBtu,0.2867,2259213.20
+Cedar,7,throughput,C09,3840530,MMBtu,0.0819,314539.41
+Cedar,7,LNG credited,C09,158000.000,m3,0,0.00
+Cedar,7,berth,C09,1,call,12000,12000.00
+Cedar,7,port dues,C09,161224.490,m3,0.10,16122.45
+Cedar,7,surveyor,SV062,1,invoice,4500.00,4500.00
+Cedar,7,reservation,2027-07 Cedar,5253370,MMBtu,0.2867,1506141.18
+Dogwood,7,throughput,D07,3828300,MMBtu,0.08,306264.00
+Dogwood,7,LNG credited,D07,158000.000,m3,0,0.00
+Dogwood,7,berth,D07,1,call,12000,12000.00
+Dogwood,7,port dues,D07,161224.490,m3,0.10,16122.45
+Dogwood,7,surveyor,SV076,1,invoice,4500.00,4500.00
+Dogwood,7,reservation,2027-07 Dogwood,3940030,MMBtu,0.2867,1129606.60
+Alder,8,throughput,A18,3846640,MMBtu,0.0819,315039.82
+Alder,8,LNG credited,A18,158000.000,m3,0,0.00
+Alder,8,berth,A18,1,call,12000,12000.00
+Alder,8,port dues,A18,161224.490,m3,0.10,16122.45
+Alder,8,throughput,A19,3824020,MMBtu,0.0819,313187.24
+Alder,8,LNG credited,A19,158000.000,m3,0,0.00
+Alder,8,berth,A19,1,call,12000,12000.00
+Alder,8,port dues,A19,161224.490,m3,0.10,16122.45
+Alder,8,surveyor,SV018,1,invoice,4500.00,4500.00
+Alder,8,surveyor,SV019,1,invoice,4500.00,4500.00
+Alder,8,reservation,2027-08 Alder,9193400,MMBtu,0.2867,2635747.78
+Birch,8,throughput,B16,3788730,MMBtu,0.0819,310296.99
+Birch,8,LNG credited,B16,158000.000,m3,0,0.00
+Birch,8,berth,B16,1,call,12000,12000.00
+Birch,8,port dues,B16,161224.490,m3,0.10,16122.45
+Birch,8,surveyor,SV044,1,invoice,4500.00,4500.00
+Birch,8,reservation,2027-08 Birch,7880060,MMBtu,0.2867,2259213.20
+Cedar,8,throughput,C10,3872920,MMBtu,0.0819,317192.15
+Cedar,8,LNG credited,C10,158000.000,m3,0,0.00
+Cedar,8,berth,C10,1,call,12000,12000.00
+Cedar,8,port dues,C10,161224.490,m3,0.10,16122.45
+Cedar,8,throughput,C11,3875060,MMBtu,0.0819,317367.41
+Cedar,8,LNG credited,C11,158000.000,m3,0,0.00
+Cedar,8,berth,C11,1,call,12000,12000.00
+Cedar,8,port dues,C11,161224.490,m3,0.10,16122.45
+Cedar,8,surveyor,SV063,1,invoice,4500.00,4500.00
+Cedar,8,surveyor,SV064,1,invoice,4500.00,4500.00
+Cedar,8,reload,SR2,3788570,MMBtu,0.2048,775899.14
+Cedar,8,reservation,2027-08 Cedar,5253370,MMBtu,0.2867,1506141.18
+Dogwood,8,throughput,D08,3891870,MMBtu,0.0819,318744.15
+Dogwood,8,LNG credited,D08,158000.000,m3,0,0.00
+Dogwood,8,berth,D08,1,call,12000,12000.00
+Dogwood,8,port dues,D08,161224.490,m3,0.10,16122.45
+Dogwood,8,surveyor,SV077,1,invoice,4500.00,4500.00
+Dogwood,8,reload,SR3,3788570,MMBtu,0.2048,775899.14
+Dogwood,8,reservation,2027-08 Dogwood,3940030,MMBtu,0.2867,1129606.60
+Alder,9,throughput,A20,3841290,MMBtu,0.0819,314601.65
+Alder,9,LNG credited,A20,158000.000,m3,0,0.00
+Alder,9,berth,A20,1,call,12000,12000.00
+Alder,9,port dues,A20,161224.490,m3,0.10,16122.45
+Alder,9,throughput,A21,3844800,MMBtu,0.0819,314889.12
+Alder,9,LNG credited,A21,158000.000,m3,0,0.00
+Alder,9,berth,A21,1,call,12000,12000.00
+Alder,9,port dues,A21,161224.490,m3,0.10,16122.45
+Alder,9,surveyor,SV020,1,invoice,4500.00,4500.00
+Alder,9,surveyor,SV021,1,invoice,4500.00,4500.00
+Alder,9,reservation,2027-09 Alder,8896840,MMBtu,0.2867,2550724.03
+Birch,9,throughput,B17,3942600,MMBtu,0.0819,322898.94
+Birch,9,LNG credited,B17,158000.000,m3,0,0.00
+Birch,9,berth,B17,1,call,12000,12000.00
+Birch,9,port dues,B17,161224.490,m3,0.10,16122.45
+Birch,9,throughput,B18,3834410,MMBtu,0.0819,314038.18
+Birch,9,LNG credited,B18,158000.000,m3,0,0.00
+Birch,9,berth,B18,1,call,12000,12000.00
+Birch,9,port dues,B18,161224.490,m3,0.10,16122.45
+Birch,9,surveyor,SV045,1,invoice,4500.00,4500.00
+Birch,9,surveyor,SV046,1,invoice,4500.00,4500.00
+Birch,9,reservation,2027-09 Birch,7625870,MMBtu,0.2867,2186336.93
+Cedar,9,throughput,C12,3794380,MMBtu,0.0819,310759.72
+Cedar,9,LNG credited,C12,158000.000,m3,0,0.00
+Cedar,9,berth,C12,1,call,12000,12000.00
+Cedar,9,port dues,C12,161224.490,m3,0.10,16122.45
+Cedar,9,surveyor,SV065,1,invoice,4500.00,4500.00
+Cedar,9,reservation,2027-09 Cedar,5083910,MMBtu,0.2867,1457557.00
+Dogwood,9,throughput,D09,3815930,MMBtu,0.0819,312524.67
+Dogwood,9,LNG credited,D09,158000.000,m3,0,0.00
+Dogwood,9,berth,D09,1,call,12000,12000.00
+Dogwood,9,port dues,D09,161224.490,m3,0.10,16122.45
+Dogwood,9,surveyor,SV078,1,invoice,4500.00,4500.00
+Dogwood,9,reservation,2027-09 Dogwood,3812930,MMBtu,0.2867,1093167.03
+Alder,10,throughput,A22,3887280,MMBtu,0.0819,318368.23
+Alder,10,LNG credited,A22,158000.000,m3,0,0.00
+Alder,10,berth,A22,1,call,12000,12000.00
+Alder,10,port dues,A22,161224.490,m3,0.10,16122.45
+Alder,10,throughput,A23,3978510,MMBtu,0.0819,325839.97
+Alder,10,LNG credited,A23,158000.000,m3,0,0.00
+Alder,10,berth,A23,1,call,12000,12000.00
+Alder,10,port dues,A23,161224.490,m3,0.10,16122.45
+Alder,10,throughput,A24,3818520,MMBtu,0.0819,312736.79
+Alder,10,LNG credited,A24,158000.000,m3,0,0.00
+Alder,10,berth,A24,1,call,12000,12000.00
+Alder,10,port dues,A24,161224.490,m3,0.10,16122.45
+Alder,10,surveyor,SV022,1,invoice,4500.00,4500.00
+Alder,10,surveyor,SV023,1,invoice,4500.00,4500.00
+Alder,10,surveyor,SV024,1,invoice,4500.00,4500.00
+Alder,10,reservation,2027-10 Alder,9193400,MMBtu,0.2867,2635747.78
+Birch,10,throughput,B19,3815310,MMBtu,0.0819,312473.89
+Birch,10,LNG credited,B19,158000.000,m3,0,0.00
+Birch,10,berth,B19,1,call,12000,12000.00
+Birch,10,port dues,B19,161224.490,m3,0.10,16122.45
+Birch,10,throughput,B20,3802000,MMBtu,0.0819,311383.80
+Birch,10,LNG credited,B20,158000.000,m3,0,0.00
+Birch,10,berth,B20,1,call,12000,12000.00
+Birch,10,port dues,B20,161224.490,m3,0.10,16122.45
+Birch,10,surveyor,SV047,1,invoice,4500.00,4500.00
+Birch,10,surveyor,SV048,1,invoice,4500.00,4500.00
+Birch,10,reservation,2027-10 Birch,7880060,MMBtu,0.2867,2259213.20
+Cedar,10,throughput,C13,3919220,MMBtu,0.0819,320984.12
+Cedar,10,LNG credited,C13,158000.000,m3,0,0.00
+Cedar,10,berth,C13,1,call,12000,12000.00
+Cedar,10,port dues,C13,161224.490,m3,0.10,16122.45
+Cedar,10,surveyor,SV066,1,invoice,4500.00,4500.00
+Cedar,10,reservation,2027-10 Cedar,5253370,MMBtu,0.2867,1506141.18
+Dogwood,10,throughput,D10,3859320,MMBtu,0.0819,316078.31
+Dogwood,10,LNG credited,D10,158000.000,m3,0,0.00
+Dogwood,10,berth,D10,1,call,12000,12000.00
+Dogwood,10,port dues,D10,161224.490,m3,0.10,16122.45
+Dogwood,10,surveyor,SV079,1,invoice,4500.00,4500.00
+Dogwood,10,reservation,2027-10 Dogwood,3940030,MMBtu,0.2867,1129606.60
+Alder,11,throughput,A25,3859470,MMBtu,0.0819,316090.59
+Alder,11,LNG credited,A25,158000.000,m3,0,0.00
+Alder,11,berth,A25,1,call,12000,12000.00
+Alder,11,port dues,A25,161224.490,m3,0.10,16122.45
+Alder,11,surveyor,SV025,1,invoice,4500.00,4500.00
+Alder,11,reservation,2027-11 Alder,8896840,MMBtu,0.2867,2550724.03
+Birch,11,throughput,B21,3800650,MMBtu,0.0819,311273.24
+Birch,11,LNG credited,B21,158000.000,m3,0,0.00
+Birch,11,berth,B21,1,call,12000,12000.00
+Birch,11,port dues,B21,161224.490,m3,0.10,16122.45
+Birch,11,throughput,B22,3852900,MMBtu,0.0819,315552.51
+Birch,11,LNG credited,B22,158000.000,m3,0,0.00
+Birch,11,berth,B22,1,call,12000,12000.00
+Birch,11,port dues,B22,161224.490,m3,0.10,16122.45
+Birch,11,surveyor,SV049,1,invoice,4500.00,4500.00
+Birch,11,surveyor,SV050,1,invoice,4500.00,4500.00
+Birch,11,reservation,2027-11 Birch,7625870,MMBtu,0.2867,2186336.93
+Cedar,11,throughput,C14,3914480,MMBtu,0.0819,320595.91
+Cedar,11,LNG credited,C14,158000.000,m3,0,0.00
+Cedar,11,berth,C14,1,call,12000,12000.00
+Cedar,11,port dues,C14,161224.490,m3,0.10,16122.45
+Cedar,11,throughput,C15,3894310,MMBtu,0.0819,318943.99
+Cedar,11,LNG credited,C15,158000.000,m3,0,0.00
+Cedar,11,berth,C15,1,call,12000,12000.00
+Cedar,11,port dues,C15,161224.490,m3,0.10,16122.45
+Cedar,11,surveyor,SV067,1,invoice,4500.00,4500.00
+Cedar,11,surveyor,SV068,1,invoice,4500.00,4500.00
+Cedar,11,reservation,2027-11 Cedar,5083910,MMBtu,0.2867,1457557.00
+Dogwood,11,throughput,D11,3911730,MMBtu,0.0819,320370.69
+Dogwood,11,LNG credited,D11,158000.000,m3,0,0.00
+Dogwood,11,berth,D11,1,call,12000,12000.00
+Dogwood,11,port dues,D11,161224.490,m3,0.10,16122.45
+Dogwood,11,berth,SR3-in,1,call,12000,12000.00
+Dogwood,11,port dues,SR3-in,161224.490,m3,0.10,16122.45
+Dogwood,11,surveyor,SV080,1,invoice,4500.00,4500.00
+Dogwood,11,surveyor,SV084,1,invoice,4500.00,4500.00
+Dogwood,11,reservation,2027-11 Dogwood,3812930,MMBtu,0.2867,1093167.03
+Alder,12,throughput,A26,3769780,MMBtu,0.0819,308744.98
+Alder,12,LNG credited,A26,158000.000,m3,0,0.00
+Alder,12,berth,A26,1,call,12000,12000.00
+Alder,12,port dues,A26,161224.490,m3,0.10,16122.45
+Alder,12,throughput,A27,3860700,MMBtu,0.0819,316191.33
+Alder,12,LNG credited,A27,158000.000,m3,0,0.00
+Alder,12,berth,A27,1,call,12000,12000.00
+Alder,12,port dues,A27,161224.490,m3,0.10,16122.45
+Alder,12,throughput,A28,3873680,MMBtu,0.0819,317254.39
+Alder,12,LNG credited,A28,158000.000,m3,0,0.00
+Alder,12,berth,A28,1,call,12000,12000.00
+Alder,12,port dues,A28,161224.490,m3,0.10,16122.45
+Alder,12,surveyor,SV026,1,invoice,4500.00,4500.00
+Alder,12,surveyor,SV027,1,invoice,4500.00,4500.00
+Alder,12,surveyor,SV028,1,invoice,4500.00,4500.00
+Alder,12,reservation,2027-12 Alder,9193400,MMBtu,0.2867,2635747.78
+Birch,12,throughput,B23,3871550,MMBtu,0.0819,317079.95
+Birch,12,LNG credited,B23,158000.000,m3,0,0.00
+Birch,12,berth,B23,1,call,12000,12000.00
+Birch,12,port dues,B23,161224.490,m3,0.10,16122.45
+Birch,12,throughput,B24,3808130,MMBtu,0.0819,311885.85
+Birch,12,LNG credited,B24,158000.000,m3,0,0.00
+Birch,12,berth,B24,1,call,12000,12000.00
+Birch,12,port dues,B24,161224.490,m3,0.10,16122.45
+Birch,12,surveyor,SV051,1,invoice,4500.00,4500.00
+Birch,12,surveyor,SV052,1,invoice,4500.00,4500.00
+Birch,12,reservation,2027-12 Birch,7880060,MMBtu,0.2867,2259213.20
+Cedar,12,throughput,C16,3832580,MMBtu,0.0819,313888.30
+Cedar,12,LNG credited,C16,158000.000,m3,0,0.00
+Cedar,12,berth,C16,1,call,12000,12000.00
+Cedar,12,port dues,C16,161224.490,m3,0.10,16122.45
+Cedar,12,surveyor,SV069,1,invoice,4500.00,4500.00
+Cedar,12,reservation,2027-12 Cedar,5253370,MMBtu,0.2867,1506141.18
+Dogwood,12,throughput,D12,3849390,MMBtu,0.0819,315265.04
+Dogwood,12,LNG credited,D12,158000.000,m3,0,0.00
+Dogwood,12,berth,D12,1,call,12000,12000.00
+Dogwood,12,port dues,D12,161224.490,m3,0.10,16122.45
+Dogwood,12,berth,SR3-out,1,call,12000,12000.00
+Dogwood,12,port dues,SR3-out,158000.000,m3,0.10,15800.00
+Dogwood,12,surveyor,SV081,1,invoice,4500.00,4500.00
+Dogwood,12,surveyor,SV085,1,invoice,4500.00,4500.00
+Dogwood,12,reservation,2027-12 Dogwood,3940030,MMBtu,0.2867,1129606.60
+Cedar,13,minimum bill,2027 Cedar,343320,MMBtu,0.0819,28117.91
+Dogwood,13,minimum bill,2027 Dogwood,149580,MMBtu,0.0819,12250.60

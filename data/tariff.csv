@@ -1,0 +1,21 @@
+key,value,unit,basis,note
+reservation,0.28,USD/MMBtu,assumption,a public 2004 agreement works out at about 0.32 for reservation and fixed costs together
+throughput,0.08,USD/MMBtu,assumption,on energy unloaded
+reload,0.20,USD/MMBtu,assumption,store-and-reload for up to 30 days
+berth,12000,USD/call,assumption,the public Inkoo price list has EUR 10 000 per call
+port,0.10,USD/m3,assumption,port's own fee passed on at cost
+new_rate_share,0.024,share,assumption,increase of the first three rates
+new_rate_month,7,month,assumption,the new rates start on the first day of this month
+retainage,0.02,share,"Sabine Pass / Total agreement 2004, 4.2",of the LNG received
+plan_heat,25300,MJ/m3,"Sungai Udang access arrangement (Jan 2019), Schedule 14, 3",for planning only; bills use the certificate
+mj_per_mmbtu,1055.12,MJ/MMBtu,"Sabine Pass / Total agreement 2004, Annex I, 12.4",
+round_mmbtu,10,MMBtu,"Sabine Pass / Total agreement 2004, Annex I, 12",energy is rounded to the nearest 10
+cancel_days,21,days,"Inkoo terminal rules v5.0, 4.2.6",a reload slot can be cancelled up to this many days before it starts
+bill_day,5,day of next month,assumption,"Sabine Pass / Total agreement 2004, 11.1 says 1st to 10th"
+due_days,30,days,"Sungai Udang access arrangement (Jan 2019), 17.2",after the bill date
+remind_days,90,days,assumption,first reminder before security expires; more than 30 + 31 days because exposure is looked at once a month
+replace_days,30,days,"Sungai Udang access arrangement (Jan 2019), Schedule 10, 2.4",replacement is due this many days before expiry
+watch_share,0.10,share,assumption,headroom below this share of the security is marked
+pay_notice_days,14,days,"Sungai Udang access arrangement (Jan 2019), 19.2",to pay after a notice
+top_up_days,14,days,"Inkoo terminal rules v5.0, 6.2.5 to 6.2.7",to raise the security
+cure_days,5,days,"Sungai Udang access arrangement (Jan 2019), Schedule 10, 2.6",to replace the security after a notice

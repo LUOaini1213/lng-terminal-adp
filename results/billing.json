@@ -1,0 +1,189 @@
+{
+ "score": {
+  "planted": 8,
+  "found_with_cause_and_amount": 8,
+  "lines_on_the_bills": 467,
+  "right_lines": 461,
+  "right_lines_questioned": 0
+ },
+ "findings": [
+  {
+   "cause": "wrong month",
+   "customer": "Alder",
+   "bill": 3,
+   "charge": "throughput",
+   "reference": "A08",
+   "off_usd": 305995.2,
+   "off_m3": 0.0,
+   "record": "certificate A08: completed 2027-04-01, 161,224.490 m3 at 25032 MJ/m3"
+  },
+  {
+   "cause": "retainage taken twice",
+   "customer": "Birch",
+   "bill": 4,
+   "charge": "LNG credited",
+   "reference": "B09",
+   "off_usd": 0.0,
+   "off_m3": -3160.0,
+   "record": "certificate B09: 161,224.490 m3 received, less 2% once"
+  },
+  {
+   "cause": "cubic metres billed as MMBtu",
+   "customer": "Cedar",
+   "bill": 4,
+   "charge": "throughput",
+   "reference": "C06",
+   "off_usd": -293378.84,
+   "off_m3": 0.0,
+   "record": "certificate C06: completed 2027-04-22, 161,224.490 m3 at 25055 MJ/m3"
+  },
+  {
+   "cause": "billed twice",
+   "customer": "Alder",
+   "bill": 7,
+   "charge": "surveyor",
+   "reference": "SV015",
+   "off_usd": 4500.0,
+   "off_m3": 0.0,
+   "record": "surveyor's invoice SV015: call A15, unloading or loading"
+  },
+  {
+   "cause": "old tariff",
+   "customer": "Dogwood",
+   "bill": 7,
+   "charge": "throughput",
+   "reference": "D07",
+   "off_usd": -7273.77,
+   "off_m3": 0.0,
+   "record": "certificate D07: completed 2027-07-27, 161,224.490 m3 at 25054 MJ/m3"
+  },
+  {
+   "cause": "rounded to 1,000",
+   "customer": "Birch",
+   "bill": 10,
+   "charge": "throughput",
+   "reference": "B20",
+   "off_usd": -27.03,
+   "off_m3": 0.0,
+   "record": "certificate B20: completed 2027-10-27, 161,224.490 m3 at 24884 MJ/m3"
+  },
+  {
+   "cause": "missing credit",
+   "customer": "Cedar",
+   "bill": 9,
+   "charge": "reload credit",
+   "reference": "SR2",
+   "off_usd": 775899.14,
+   "off_m3": 0.0,
+   "record": "booking SR2: cancelled 2027-09-10, 27 days before the slot"
+  },
+  {
+   "cause": "minimum bill left out",
+   "customer": "Alder",
+   "bill": 13,
+   "charge": "minimum bill",
+   "reference": "2027 Alder",
+   "off_usd": -32773.1,
+   "off_m3": 0.0,
+   "record": "contract 108,244,920 MMBtu, unloaded 107,844,760 MMBtu"
+  }
+ ],
+ "simple_methods": {
+  "totals_1_percent": {
+   "bills": 51,
+   "questioned": 5,
+   "mistakes_in_them": 4
+  },
+  "by_berthing_day": {
+   "mistakes_found": 7,
+   "right_lines_questioned": 9
+  }
+ },
+ "year_end": {
+  "Alder": {
+   "billed_usd": 41137564.49,
+   "should_be_usd": 41165837.59,
+   "to_settle_usd": 28273.1,
+   "of_this_minimum_bill_usd": 32773.1,
+   "lng_to_give_back_m3": 0.0
+  },
+  "Birch": {
+   "billed_usd": 34603521.18,
+   "should_be_usd": 34603548.21,
+   "to_settle_usd": 27.03,
+   "of_this_minimum_bill_usd": 0.0,
+   "lng_to_give_back_m3": 3160.0
+  },
+  "Cedar": {
+   "billed_usd": 23542157.14,
+   "should_be_usd": 23059636.84,
+   "to_settle_usd": -482520.3,
+   "of_this_minimum_bill_usd": 28117.91,
+   "lng_to_give_back_m3": 0.0
+  },
+  "Dogwood": {
+   "billed_usd": 18126626.91,
+   "should_be_usd": 18133900.68,
+   "to_settle_usd": 7273.77,
+   "of_this_minimum_bill_usd": 12250.6,
+   "lng_to_give_back_m3": 0.0
+  }
+ },
+ "billed_usd": 117409869.72,
+ "should_be_usd": 116962923.32,
+ "credit": {
+  "month_ends": 48,
+  "need_action": 12,
+  "customers": {
+   "Alder": {
+    "security": "parent guarantee",
+    "held_usd": 8500000.0,
+    "valid_long_enough": true,
+    "highest_exposure_usd": 7867021.5,
+    "on": "2027-04-30",
+    "least_headroom_usd": 632978.5,
+    "month_ends_short": 0,
+    "first_action": null
+   },
+   "Birch": {
+    "security": "letter of credit",
+    "held_usd": 7000000.0,
+    "valid_long_enough": false,
+    "highest_exposure_usd": 6061519.85,
+    "on": "2027-05-31",
+    "least_headroom_usd": -5836861.77,
+    "month_ends_short": 3,
+    "first_action": {
+     "on": "2027-07-31",
+     "what": "remind: replace by 2027-08-31"
+    }
+   },
+   "Cedar": {
+    "security": "cash deposit",
+    "held_usd": 4500000.0,
+    "valid_long_enough": true,
+    "highest_exposure_usd": 4835147.82,
+    "on": "2027-08-31",
+    "least_headroom_usd": -335147.82,
+    "month_ends_short": 1,
+    "first_action": {
+     "on": "2027-08-31",
+     "what": "ask for top-up within 14 days"
+    }
+   },
+   "Dogwood": {
+    "security": "letter of credit",
+    "held_usd": 3500000.0,
+    "valid_long_enough": true,
+    "highest_exposure_usd": 4321227.72,
+    "on": "2027-07-31",
+    "least_headroom_usd": -821227.72,
+    "month_ends_short": 3,
+    "first_action": {
+     "on": "2027-07-31",
+     "what": "notice: pay within 14 days; ask for top-up within 14 days"
+    }
+   }
+  }
+ }
+}

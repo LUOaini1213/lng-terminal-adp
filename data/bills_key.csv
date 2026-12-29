@@ -1,0 +1,9 @@
+cause,customer,charge,reference,off_usd,off_m3
+wrong month,Alder,throughput,A08,305995.20,
+cubic metres billed as MMBtu,Cedar,throughput,C06,-293378.84,
+retainage taken twice,Birch,LNG credited,B09,0.00,-3160.000
+old tariff,Dogwood,throughput,D07,-7273.77,
+missing credit,Cedar,reload credit,SR2,775899.14,
+"rounded to 1,000",Birch,throughput,B20,-27.03,
+billed twice,Alder,surveyor,SV015,4500.00,
+minimum bill left out,Alder,minimum bill,2027 Alder,-32773.10,
