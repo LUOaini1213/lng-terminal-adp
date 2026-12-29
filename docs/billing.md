@@ -60,8 +60,11 @@ The plan's 158,000 m³ per ship is the volume *after* retainage. The ship theref
 These clauses speak of guarantees. Treating a letter of credit in the same way is an assumption.
 
 **Exposure at a month end** = bills issued and not yet paid + services of the month that are not billed yet. It uses the
-corrected amounts, so the bill check comes first. Security counts only up to its expiry date. Reminders go out 60 days
+corrected amounts, so the bill check comes first. Security counts only up to its expiry date. Reminders go out 90 days
 before expiry, and headroom below 10 % of the security is marked "watch"; both numbers are assumptions.
+
+*Changed after the first run:* the reminder was 60 days. With one look a month, Birch had 61 days left on 31 July, so the
+first reminder came on 31 August, the last day for the replacement. It has to be more than 30 + 31 days.
 
 A stricter way exists: [A] row 2 asks for security for the whole part of the year that is not yet used and paid. This
 example only covers services already given.

@@ -13,11 +13,11 @@ README = (ROOT / "README.md").read_text(encoding="utf-8")
 PAGE = " ".join((ROOT / "docs" / "one_page.md").read_text(encoding="utf-8").split())
 CELL = re.compile(r"\| ([^|]+) \| `results/(\w+)\.json#([^`]+)` \|")
 RESULT = {n: json.loads((ROOT / "results" / f"{n}.json").read_text(encoding="utf-8"))
-          for n in ("study", "web_board", "web_check", "web_mutations", "lighthouse")}
+          for n in ("study", "web_board", "web_check", "web_mutations", "lighthouse", "billing")}
 
 
 def test_there_are_numbers_to_check():
-    assert len(CELL.findall(README)) == 21
+    assert len(CELL.findall(README)) == 27
 
 
 @pytest.mark.parametrize("value, name, key", CELL.findall(README))
