@@ -23,7 +23,8 @@ from .study import OUT
 
 PATH = ROOT / "results" / "plan.xlsx"
 FIRST, INPUT = 4, PatternFill("solid", fgColor="FFF2CC")
-HEAD, BAD = PatternFill("solid", fgColor="D9E2F3"), PatternFill("solid", fgColor="F8CBAD")
+HEAD = PatternFill("solid", fgColor="D9E2F3")
+BAD = PatternFill("solid", fgColor="F8CBAD", bgColor="F8CBAD")  # a conditional format shows the background colour
 D0 = dt.date(2027, 1, 1)
 STAMP = dt.datetime(2027, 1, 1)
 
@@ -201,13 +202,13 @@ def remove_names(path=PATH) -> None:
             z.writestr(info.filename, data)
 
 
-def compare(shown, want) -> list[str]:
+def compare(shown, want, within: float = 0.5) -> list[str]:
     """Cells whose stored value differs from the expected one. `shown` is a workbook opened with data_only=True."""
     wrong = []
     for (sheet, cell), x in want.items():
         got = shown[sheet][cell].value
         if isinstance(x, (int, float, np.integer, np.floating)) and not isinstance(x, bool):
-            ok = isinstance(got, (int, float)) and abs(got - float(x)) <= 0.5 + 1e-9 * abs(float(x)) if isinstance(x, (float, np.floating)) else got == x
+            ok = isinstance(got, (int, float)) and abs(got - float(x)) <= within + 1e-9 * abs(float(x)) if isinstance(x, (float, np.floating)) else got == x
         else:
             ok = got == x
         if not ok:

@@ -15,3 +15,5 @@ None of these documents is the contract of the fictional terminal. They show how
 
 Where they differ, for instance on how far a ship may be moved (Inkoo allows four days either way in the first plan,
 this example seven), the value used is the one in `data/assumptions.csv`.
+
+Charges, monthly bills and credit support have their own table, with links: [billing.md](billing.md).
